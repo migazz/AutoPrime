@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha | AutoPrime</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <style>
+        .recovery-choice {
+            display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem;
+        }
+        .choice-card {
+            background: #fdfdfd; border: 1px solid #eee; border-radius: 8px; padding: 1.25rem; transition: all 0.2s;
+        }
+        .choice-card:hover { border-color: var(--color-accent-gold); background: #fff; }
+        .choice-divider {
+            display: flex; align-items: center; text-align: center; color: #999; font-size: 0.8rem; font-weight: 700; margin: 0.5rem 0;
+        }
+        .choice-divider::before, .choice-divider::after { content: ''; flex: 1; border-bottom: 1px solid #eee; }
+        .choice-divider:not(:empty)::before { margin-right: .5em; }
+        .choice-divider:not(:empty)::after { margin-left: .5em; }
+    </style>
+</head>
+<body class="admin-login-body">
+    <div class="login-wrapper">
+        <div class="login-card" style="max-width: 450px;">
+            <div class="login-logo">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AutoPrime Admin" height="56">
+            </div>
+            <h1 class="login-title">Recuperação de Acesso</h1>
+            <p class="login-subtitle">Escolha a forma mais prática para você recuperar sua conta.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert--{{ 'error' if category == 'error' else ('success' if category == 'success' else 'warning') }}" role="alert" style="margin-bottom: 1.5rem;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="recovery-choice">
+                <!-- OPÇÃO 1: WHATSAPP -->
+                <div class="choice-card">
+                    <h3 style="font-size: 0.9rem; margin-bottom: 1rem;"><i class="fab fa-whatsapp" style="color: #25D366;"></i> Via WhatsApp</h3>
+                    <form method="POST" action="{{ url_for('admin.enviar_token_senha') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <input type="email" name="email" class="form-input" required placeholder="Seu e-mail cadastrado">
+                        </div>
+                        <button type="submit" class="btn btn--whatsapp btn--full">Receber Link no Celular</button>
+                    </form>
+                </div>
+
+                <div class="choice-divider">OU</div>
+
+                <!-- OPÇÃO 2: CHAVE MESTRA -->
+                <div class="choice-card">
+                    <h3 style="font-size: 0.9rem; margin-bottom: 1rem;"><i class="fas fa-key" style="color: var(--color-accent-gold);"></i> Via Chave Mestra</h3>
+                    <form method="POST" action="{{ url_for('admin.reset_via_master') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group" style="margin-bottom: 0.75rem;">
+                            <input type="email" name="email" class="form-input" required placeholder="Seu e-mail cadastrado">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <input type="password" name="master_key" class="form-input" required placeholder="Sua palavra secreta mestra">
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full">Resetar Senha Agora</button>
+                    </form>
+                </div>
+            </div>
+
+            <a href="{{ url_for('admin.login') }}" class="login-back" style="margin-top: 2rem;">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Voltar ao Login
+            </a>
+        </div>
+    </div>
+</body>
+</html>

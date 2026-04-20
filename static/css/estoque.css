@@ -1,0 +1,113 @@
+/* ============================================================
+   ESTOQUE.CSS — Página de listagem de veículos e filtros
+============================================================ */
+
+.estoque-layout {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 2rem var(--container-pad);
+    display: flex;
+    gap: 2.5rem;
+    align-items: flex-start;
+}
+
+/* ---------- Sidebar de Filtros ---------- */
+.filtros-sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: var(--color-white);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #E5E7EB;
+    position: sticky;
+    top: calc(var(--navbar-h) + 2rem);
+    max-height: calc(100vh - var(--navbar-h) - 4rem);
+    overflow-y: auto;
+}
+
+.filtros-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #E5E7EB; }
+.filtros-title { font-family: var(--font-title); font-size: var(--font-size-lg); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: var(--color-text-primary); }
+.filtros-close { display: none; font-size: 1.5rem; color: var(--color-text-muted); }
+
+.filtro-group { margin-bottom: 1.5rem; }
+.filtro-label { font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text-primary); margin-bottom: 0.75rem; display: block; }
+.filtro-select {
+    width: 100%; padding: 0.75rem;
+    border: 1.5px solid #D1D5DB;
+    border-radius: var(--border-radius-sm);
+    font-size: var(--font-size-sm);
+    background: var(--color-white);
+    color: var(--color-text-primary);
+    cursor: pointer;
+}
+.filtro-select:focus { border-color: var(--color-accent-gold); outline: none; box-shadow: 0 0 0 3px rgba(200, 169, 126, 0.1); }
+
+.filtro-radios, .filtro-checks { display: flex; flex-direction: column; gap: 0.6rem; }
+
+/* Dual Range Slider (Preço/Ano) */
+.dual-range-wrapper { position: relative; padding-top: 10px; margin-bottom: 1rem; }
+.dual-range-track { position: relative; width: 100%; height: 6px; background: #E5E7EB; border-radius: 3px; }
+.dual-range-fill { position: absolute; height: 100%; background: var(--color-accent-gold); border-radius: 3px; z-index: 1; }
+.dual-range {
+    position: absolute; pointer-events: none; -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; background: transparent; top: 0; margin: 0; z-index: 2;
+}
+.dual-range::-webkit-slider-thumb {
+    pointer-events: all; width: 20px; height: 20px; -webkit-appearance: none;
+    background: var(--color-white); border: 2px solid var(--color-accent-gold); border-radius: 50%;
+    cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.1s;
+}
+.dual-range::-moz-range-thumb {
+    pointer-events: all; width: 20px; height: 20px; border: none;
+    background: var(--color-white); border: 2px solid var(--color-accent-gold); border-radius: 50%;
+    cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.dual-range::-webkit-slider-thumb:hover { transform: scale(1.15); box-shadow: 0 2px 8px rgba(200, 169, 126, 0.3); }
+.dual-range-labels { display: flex; justify-content: space-between; margin-top: 0.75rem; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-muted); }
+
+/* Cores Grid */
+.cores-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cor-chip {
+    padding: 0.25rem 0.75rem; border-radius: var(--border-radius-pill); border: 1.5px solid #D1D5DB;
+    font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-muted);
+    background: var(--color-white); cursor: pointer; transition: all var(--transition-fast);
+}
+.cor-chip.active { background: var(--color-accent-gold); color: var(--color-primary-dark); border-color: var(--color-accent-gold); }
+.cor-chip:hover:not(.active) { border-color: var(--color-accent-gold); color: var(--color-accent-gold-dark); }
+
+.toggle-row { display: flex; justify-content: space-between; align-items: center; }
+
+.filtro-actions { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 2rem; border-top: 1px solid #E5E7EB; padding-top: 1.5rem; }
+
+/* ---------- Main (Resultados) ---------- */
+.estoque-main { flex: 1; min-width: 0; }
+.estoque-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+.estoque-count { font-size: var(--font-size-md); color: var(--color-text-muted); }
+.estoque-count strong { color: var(--color-text-primary); font-weight: 800; font-family: var(--font-title); }
+.estoque-right-controls { display: flex; gap: 1rem; align-items: center; }
+.sort-wrap { display: flex; align-items: center; gap: 0.5rem; }
+.sort-select { padding: 0.5rem 1rem; border: 1.5px solid #D1D5DB; border-radius: var(--border-radius); font-size: var(--font-size-sm); font-weight: 600; background: var(--color-white); color: var(--color-text-primary); cursor: pointer; }
+.filtros-toggle { display: none; }
+
+.sem-resultados { background: var(--color-white); border-radius: var(--border-radius-lg); padding: 4rem 2rem; text-align: center; border: 2px dashed #D1D5DB; }
+.sem-resultados-svg { width: 140px; height: 140px; margin: 0 auto 1.5rem; }
+.sem-resultados h2 { font-family: var(--font-title); font-size: var(--font-size-xl); margin-bottom: 1rem; color: var(--color-text-primary); }
+.sem-resultados p { color: var(--color-text-muted); max-width: 500px; margin: 0 auto 2rem; }
+.sem-resultados-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+.filtros-overlay { position: fixed; inset: 0; background: rgba(13, 16, 23, 0.7); z-index: 1050; opacity: 0; pointer-events: none; transition: opacity var(--transition); }
+.filtros-overlay.active { opacity: 1; pointer-events: all; }
+
+/* Responsivo Estoque */
+@media (max-width: 968px) {
+    .estoque-layout { flex-direction: column; }
+    .filtros-toggle { display: flex; }
+    .filtros-sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0; width: 300px; max-height: 100vh;
+        z-index: 1100; border-radius: 0; transform: translateX(-100%); transition: transform var(--transition);
+    }
+    .filtros-sidebar.open { transform: translateX(0); }
+    .filtros-close { display: flex; }
+    .estoque-main { width: 100%; }
+}

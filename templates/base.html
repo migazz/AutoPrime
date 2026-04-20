@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}{{ site_config.get('nome_empresa', 'AutoPrime') }} - Revenda de veículos seminovos com qualidade e procedência garantida.{% endblock %}">
+    <title>{% block title %}{{ site_config.get('nome_empresa', 'AutoPrime') }} | Veículos Seminovos{% endblock %}</title>
+
+    <!-- Preconnect fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    {% block extra_css %}{% endblock %}
+
+    <!-- CSRF Meta tag para AJAX -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    {% if site_config.get('cor_principal') %}
+    {% set cp = site_config.get('cor_principal') %}
+    <style>
+        :root {
+            --color-primary: {{ cp }};
+            --color-primary-dark: color-mix(in srgb, {{ cp }} 60%, black);
+            --color-primary-light: color-mix(in srgb, {{ cp }} 80%, white);
+            --color-text-primary: {{ cp }};
+            --color-bg-dark: color-mix(in srgb, {{ cp }} 30%, black);
+            /* Ajustando o acento gold para combinar com a cor escolhida se necessário, ou mantendo se for neutro */
+            /* Se quiser remover o azul de tudo, garantimos que info e links usem a cor primária */
+            --color-info: {{ cp }};
+        }
+        /* Botões primários e links assumem a nova identidade total */
+        .btn--primary { background: {{ cp }} !important; border-color: {{ cp }} !important; }
+        .btn--primary:hover { background: color-mix(in srgb, {{ cp }} 80%, white) !important; }
+        footer { background: color-mix(in srgb, {{ cp }} 20%, black) !important; }
+        .navbar { border-bottom-color: color-mix(in srgb, {{ cp }} 10%, transparent) !important; }
+    </style>
+    {% endif %}
+
+    {% set layout_grade = site_config.get('layout_grade', '3') %}
+    <style>
+        @media (min-width: 968px) {
+            .veiculos-grid {
+                display: grid !important;
+                grid-template-columns: repeat({{ layout_grade }}, 1fr) !important;
+                gap: 2rem !important;
+            }
+            .veiculos-grid .veiculo-card {
+                min-width: 0 !important; /* Permite que o card encolha para caber na grade */
+                max-width: 100% !important;
+            }
+
+            {% if layout_grade == '1' %}
+            /* Layout Horizontal (Banner) para 1 veículo por linha */
+            .veiculos-grid .veiculo-card {
+                display: flex !important;
+                flex-direction: row !important;
+                min-height: 300px;
+                max-width: 100% !important;
+                align-items: center;
+            }
+            .veiculos-grid .veiculo-card .card-img-wrapper {
+                flex: 0 0 45% !important;
+                max-width: 500px;
+                aspect-ratio: 16/9 !important;
+                height: 100% !important;
+            }
+            .veiculos-grid .veiculo-card .card-body {
+                flex: 1;
+                padding: 3rem !important;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            .veiculos-grid .veiculo-card .card-title {
+                font-size: 2rem !important;
+                margin-bottom: 1rem !important;
+            }
+            .veiculos-grid .veiculo-card .card-price {
+                font-size: 2.25rem !important;
+                margin: 1.5rem 0 !important;
+            }
+            .veiculos-grid .veiculo-card .card-info {
+                font-size: 1.1rem !important;
+                gap: 2rem !important;
+                margin-bottom: 2rem !important;
+            }
+            {% endif %}
+
+            {% if layout_grade == '4' %}
+            .veiculos-grid .veiculo-card .card-title { font-size: 0.9rem !important; }
+            .veiculos-grid .veiculo-card .card-body { padding: 1rem !important; }
+            .veiculos-grid .veiculo-card .card-info { gap: 0.5rem !important; font-size: 0.75rem !important; }
+            {% endif %}
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip link acessibilidade -->
+    <a href="#conteudo-principal" class="skip-link">Ir para o conteúdo principal</a>
+
+    <!-- NAVBAR -->
+    <header role="banner">
+        <nav class="navbar" id="navbar" role="navigation" aria-label="Navegação principal">
+            <div class="nav-container">
+                <!-- Logo -->
+                <a href="#" class="nav-logo" aria-label="AutoPrime - Página inicial">
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="{{ site_config.get('nome_empresa', 'AutoPrime') }} logo" width="160" height="48">
+                </a>
+
+                <!-- Links desktop -->
+                <ul class="nav-links" role="list">
+                    <li>
+                        <a href="{{ url_for('public.estoque') }}" class="nav-link {% if request.endpoint == 'public.estoque' %}active{% endif %}">
+                            Catálogo de Veículos
+                            <span class="nav-badge">{{ total_estoque }}</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Botão hamburger mobile -->
+                <button class="nav-hamburger" id="hamburgerBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Menu mobile drawer -->
+        <div class="mobile-overlay" id="mobileOverlay" aria-hidden="true"></div>
+        <div class="mobile-drawer" id="mobileMenu" role="dialog" aria-label="Menu mobile" aria-hidden="true">
+            <div class="mobile-drawer-header">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AutoPrime logo" height="40">
+                <button class="mobile-close" id="mobileClose" aria-label="Fechar menu">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            <ul class="mobile-links" role="list">
+                <li><a href="{{ url_for('public.estoque') }}"><i class="fas fa-car" aria-hidden="true"></i> Catálogo <span class="mobile-badge">{{ total_estoque }}</span></a></li>
+            </ul>
+
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main id="conteudo-principal" role="main" tabindex="-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container" role="alert" aria-live="polite">
+            {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">
+                <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}" aria-hidden="true"></i>
+                {{ message }}
+                <button class="flash-close" onclick="this.parentElement.remove()" aria-label="Fechar mensagem">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" role="contentinfo">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <!-- Coluna 1: Logo + sobre -->
+                <div class="footer-col">
+                    <a href="{{ url_for('public.index') }}" class="footer-logo">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="{{ site_config.get('nome_empresa', 'AutoPrime') }} logo" height="44">
+                    </a>
+                    <p class="footer-desc">Revenda de veículos seminovos com procedência garantida, transparência e o melhor atendimento da região.</p>
+                    <div class="footer-social">
+                        {% if site_config.get('instagram') %}
+                        <a href="{{ site_config.get('instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-link">
+                            <i class="fab fa-instagram" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                        {% if site_config.get('facebook') %}
+                        <a href="{{ site_config.get('facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="social-link">
+                            <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                        <a href="https://wa.me/55{{ site_config.get('whatsapp', '11999999999')|replace('(', '')|replace(')', '')|replace(' ', '')|replace('-', '') }}"
+                           target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="social-link social-link--whatsapp">
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Coluna 2: Links rápidos -->
+                <div class="footer-col">
+                    <h3 class="footer-title">Links Rápidos</h3>
+                    <ul class="footer-links" role="list">
+                        <li><a href="{{ url_for('public.estoque') }}">Catálogo de Veículos</a></li>
+                    </ul>
+                </div>
+
+                <!-- Coluna 3: Contato -->
+                <div class="footer-col">
+                    <h3 class="footer-title">Contato</h3>
+                    <ul class="footer-contact-list" role="list">
+                        {% if site_config.get('endereco') %}
+                        <li>
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                            <span>{{ site_config.get('endereco') }}<br>{{ site_config.get('cidade_uf') }}</span>
+                        </li>
+                        {% endif %}
+                        {% if site_config.get('telefone') %}
+                        <li>
+                            <i class="fas fa-phone" aria-hidden="true"></i>
+                            <a href="tel:{{ site_config.get('telefone') }}">{{ site_config.get('telefone') }}</a>
+                        </li>
+                        {% endif %}
+                        {% if site_config.get('whatsapp') %}
+                        <li>
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                            <a href="https://wa.me/55{{ site_config.get('whatsapp','11999999999')|replace('(', '')|replace(')', '')|replace(' ', '')|replace('-', '') }}" target="_blank" rel="noopener noreferrer">{{ site_config.get('whatsapp') }}</a>
+                        </li>
+                        {% endif %}
+                        {% if site_config.get('email') %}
+                        <li>
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                            <a href="mailto:{{ site_config.get('email') }}">{{ site_config.get('email') }}</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Coluna 4: Horários -->
+                <div class="footer-col">
+                    <h3 class="footer-title">Horário de Funcionamento</h3>
+                    <div class="footer-hours">
+                        <pre class="hours-text">{{ site_config.get('horario_funcionamento', 'Seg-Sex: 08h às 18h\nSáb: 08h às 13h\nDom: Fechado') }}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; <span id="anoAtual"></span> {{ site_config.get('nome_empresa', 'AutoPrime') }}. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% if site_config.get('whatsapp_flut') == '1' and site_config.get('whatsapp') %}
+    <div class="whatsapp-float">
+        <a href="https://wa.me/55{{ site_config.get('whatsapp')|replace('(', '')|replace(')', '')|replace(' ', '')|replace('-', '') }}?text=Olá!%20Gostaria%20de%20falar%20com%20um%20consultor." 
+           class="whatsapp-btn" target="_blank" rel="noopener noreferrer" aria-label="Nos chame no WhatsApp">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+            <div class="whatsapp-pulse-ring" aria-hidden="true"></div>
+            <span class="whatsapp-tooltip">Fale Conosco</span>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Botão Voltar ao Topo -->
+    <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo da página">
+        <i class="fas fa-chevron-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- Scripts globais -->
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/masks.js') }}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+

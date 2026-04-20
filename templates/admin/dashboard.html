@@ -1,0 +1,58 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard | Admin AutoPrime{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Cards resumo -->
+<div class="admin-cards-grid">
+    <div class="admin-card admin-card--primary">
+        <div class="admin-card-icon"><i class="fas fa-car" aria-hidden="true"></i></div>
+        <div class="admin-card-info">
+            <span class="admin-card-num">{{ total_veiculos }}</span>
+            <span class="admin-card-label">Veículos no Estoque</span>
+        </div>
+        <a href="{{ url_for('admin.veiculos_lista') }}" class="admin-card-link" aria-label="Ver veículos">
+            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+</div>
+
+<div class="dashboard-grid dashboard-grid--1col">
+    <!-- Veículos Recentes -->
+    <div class="section-card">
+        <div class="section-card-header">
+            <h2><i class="fas fa-plus-circle" aria-hidden="true"></i> Veículos Adicionados Recentemente</h2>
+            <a href="{{ url_for('admin.veiculos_lista') }}" class="link-ver-todos">Ver todos</a>
+        </div>
+        {% if veiculos_recentes %}
+        <div class="mini-list">
+            {% for v in veiculos_recentes %}
+            <div class="mini-list-item">
+                {% set foto = v.get_foto_principal() %}
+                {% if foto %}
+                <img src="{{ url_for('static', filename='uploads/veiculos/thumb_' + foto.caminho) }}"
+                     alt="{{ v.titulo }}" class="mini-item-thumb" loading="lazy">
+                {% else %}
+                <div class="mini-item-thumb mini-item-thumb--placeholder" aria-hidden="true">
+                    <i class="fas fa-car"></i>
+                </div>
+                {% endif %}
+                <div class="mini-item-info">
+                    <strong>{{ v.marca }} {{ v.modelo }}</strong>
+                    <span>{{ v.preco|moeda }}</span>
+                </div>
+                <div class="mini-item-actions">
+                     <a href="{{ url_for('admin.veiculo_editar', id=v.id) }}" class="btn btn--ghost btn--sm">Editar</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">Nenhum veículo cadastrado.</p>
+        {% endif %}
+    </div>
+</div>
+
+
+
+{% endblock %}

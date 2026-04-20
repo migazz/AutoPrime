@@ -1,0 +1,63 @@
+<svg width="1200" height="420" viewBox="0 0 1200 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>AutoPrime Logo</title>
+  <defs>
+    <linearGradient id="g1" x1="120" y1="80" x2="120" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1F2937"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="60" y1="60" x2="180" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6C177"/>
+      <stop offset="1" stop-color="#E8A94B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Transparent background -->
+  <rect width="1200" height="420" fill="transparent"/>
+
+  <!-- Icon -->
+  <g transform="translate(70 70)">
+    <circle cx="120" cy="140" r="120" fill="url(#g1)"/>
+    <circle cx="120" cy="140" r="98" fill="#0F172A" opacity="0.18"/>
+
+    <!-- Spark / prime mark -->
+    <path d="M118 44 L127 67 L151 76 L127 85 L118 108 L109 85 L85 76 L109 67 Z" fill="url(#g2)"/>
+    <path d="M180 58 L185 71 L199 76 L185 81 L180 94 L175 81 L161 76 L175 71 Z" fill="#FDE68A" opacity="0.9"/>
+
+    <!-- Car body -->
+    <path d="M60 170C60 144 80 128 106 128H134C146 128 157 124 166 116L180 103C188 96 199 92 210 92H224C238 92 250 100 258 112L273 137C280 148 289 154 301 154H318C330 154 340 164 340 176V198C340 208 332 216 322 216H304C301 189 278 167 249 167C220 167 197 189 194 216H142C139 189 116 167 87 167C58 167 35 189 32 216H28C18 216 10 208 10 198V184C10 175 18 170 28 170H60Z" fill="#E5E7EB"/>
+
+    <!-- Window -->
+    <path d="M123 128H133C144 128 153 124 161 118L173 107C178 102 185 99 192 99H222C230 99 238 104 243 111L252 126C255 131 251 138 245 138H140C131 138 123 132 123 128Z" fill="#93C5FD"/>
+
+    <!-- Grille/bumper line -->
+    <path d="M34 176H316" stroke="#111827" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Wheels -->
+    <g>
+      <circle cx="88" cy="216" r="36" fill="#111827"/>
+      <circle cx="88" cy="216" r="20" fill="#F9FAFB"/>
+      <circle cx="88" cy="216" r="8" fill="#F6C177"/>
+    </g>
+    <g>
+      <circle cx="248" cy="216" r="36" fill="#111827"/>
+      <circle cx="248" cy="216" r="20" fill="#F9FAFB"/>
+      <circle cx="248" cy="216" r="8" fill="#F6C177"/>
+    </g>
+
+    <!-- Smile road curve -->
+    <path d="M58 250C96 276 164 282 220 274C252 269 284 259 314 243" stroke="#F6C177" stroke-width="12" stroke-linecap="round"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="translate(470 132)">
+    <text x="0" y="0" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="72" font-weight="800" fill="#111827" letter-spacing="-1">
+      Auto<tspan fill="#E8A94B">Prime</tspan>
+    </text>
+    <text x="4" y="58" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#6B7280" letter-spacing="3">
+      SEMINOVOS
+    </text>
+
+    <!-- small underline -->
+    <rect x="4" y="82" width="220" height="8" rx="4" fill="#F6C177"/>
+  </g>
+</svg>

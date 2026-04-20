@@ -1,0 +1,422 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Editar' if veiculo else 'Novo' }} Veículo | Admin AutoPrime{% endblock %}
+{% block page_title %}{{ 'Editar Veículo' if veiculo else 'Adicionar Veículo' }}{% endblock %}
+
+{% block content %}
+<div class="form-page-layout">
+    <form method="POST" enctype="multipart/form-data" class="veiculo-form" id="veiculoForm"
+          action="{{ url_for('admin.veiculo_editar', id=veiculo.id) if veiculo else url_for('admin.veiculo_novo') }}"
+          novalidate aria-label="Formulário de veículo">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="fotos_remover" id="fotosRemover" value="">
+        <input type="hidden" name="fotos_ordem" id="fotosOrdem" value="">
+
+        <div class="form-sections">
+            <!-- DADOS BÁSICOS -->
+            <div class="form-section section-card">
+                <h2 class="form-section-title"><i class="fas fa-info-circle" aria-hidden="true"></i> Dados Básicos</h2>
+                <div class="form-group">
+                    <label for="fTitulo" class="form-label">Título do anúncio *</label>
+                    <input type="text" id="fTitulo" name="titulo" class="form-input" required
+                           value="{{ veiculo.titulo if veiculo else '' }}" placeholder="Ex: Fiat Argo Drive 1.0 2022"
+                           oninput="atualizarPreview()">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fTipo" class="form-label">Tipo *</label>
+                        <select id="fTipo" name="tipo" class="form-input" required>
+                            {% for opt in ['carro', 'moto', 'caminhao', 'nautico'] %}
+                            <option value="{{ opt }}" {% if veiculo and veiculo.tipo==opt %}selected{% endif %}>{{ opt|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fMarca" class="form-label">Marca *</label>
+                        <input type="text" id="fMarca" name="marca" class="form-input" required
+                               value="{{ veiculo.marca if veiculo else '' }}" placeholder="Ex: FIAT"
+                               oninput="atualizarPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fModelo" class="form-label">Modelo *</label>
+                        <input type="text" id="fModelo" name="modelo" class="form-input" required
+                               value="{{ veiculo.modelo if veiculo else '' }}" placeholder="Ex: ARGO"
+                               oninput="atualizarPreview()">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="fVersao" class="form-label">Versão</label>
+                    <input type="text" id="fVersao" name="versao" class="form-input"
+                           value="{{ veiculo.versao if veiculo else '' }}" placeholder="Ex: 1.0 FIREFLY FLEX MANUAL">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fAnoFab" class="form-label">Ano Fabricação</label>
+                        <input type="number" id="fAnoFab" name="ano_fabricacao" class="form-input"
+                               min="1990" max="2030" value="{{ veiculo.ano_fabricacao if veiculo else '' }}"
+                               oninput="atualizarPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fAnoMod" class="form-label">Ano Modelo</label>
+                        <input type="number" id="fAnoMod" name="ano_modelo" class="form-input"
+                               min="1990" max="2030" value="{{ veiculo.ano_modelo if veiculo else '' }}"
+                               oninput="atualizarPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fPortas" class="form-label">Nº de Portas</label>
+                        <select id="fPortas" name="numero_portas" class="form-input">
+                            {% for p in [2, 3, 4, 5] %}
+                            <option value="{{ p }}" {% if veiculo and veiculo.numero_portas==p %}selected{% endif %}>{{ p }} portas</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fCor" class="form-label">Cor</label>
+                        <input type="text" id="fCor" name="cor" class="form-input"
+                               value="{{ veiculo.cor if veiculo else '' }}" placeholder="Ex: Branco Perolizado">
+                    </div>
+                    <div class="form-group">
+                        <label for="fCorInterna" class="form-label">Cor Interna</label>
+                        <input type="text" id="fCorInterna" name="cor_interna" class="form-input"
+                               value="{{ veiculo.cor_interna if veiculo else '' }}" placeholder="Ex: Preto">
+                    </div>
+                    <div class="form-group">
+                        <label for="fPlaca" class="form-label">Placa Final</label>
+                        <input type="text" id="fPlaca" name="placa_final" class="form-input"
+                               maxlength="1" value="{{ veiculo.placa_final if veiculo else '' }}" placeholder="Ex: 0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fCombustivel" class="form-label">Combustível</label>
+                        <select id="fCombustivel" name="combustivel" class="form-input">
+                            {% for opt in ['flex', 'gasolina', 'diesel', 'eletrico', 'hibrido', 'alcool', 'gnv'] %}
+                            <option value="{{ opt }}" {% if veiculo and veiculo.combustivel==opt %}selected{% endif %}>{{ opt|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fCambio" class="form-label">Câmbio</label>
+                        <select id="fCambio" name="cambio" class="form-input">
+                            {% for opt in ['manual', 'automatico', 'cvt', 'semiautomatico'] %}
+                            <option value="{{ opt }}" {% if veiculo and veiculo.cambio==opt %}selected{% endif %}>{{ opt|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fKm" class="form-label">Quilometragem</label>
+                        <input type="text" id="fKm" name="quilometragem" class="form-input mask-km"
+                               value="{{ veiculo.quilometragem if veiculo else '' }}"
+                               oninput="atualizarPreview()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PREÇOS -->
+            <div class="form-section section-card">
+                <h2 class="form-section-title"><i class="fas fa-tag" aria-hidden="true"></i> Preços</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fPreco" class="form-label">Preço *</label>
+                        <input type="text" id="fPreco" name="preco" class="form-input mask-currency" required
+                               value="{% if veiculo and veiculo.preco and veiculo.preco < 9999999 %}{{ '%.2f' % veiculo.preco }}{% endif %}"
+                               placeholder="Digite o preço do veículo"
+                               oninput="atualizarPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fPrecoPromocional" class="form-label">Preço Promocional</label>
+                        <input type="text" id="fPrecoPromocional" name="preco_promocional" class="form-input mask-currency"
+                               value="{% if veiculo and veiculo.preco_promocional and veiculo.preco_promocional < 9999999 %}{{ '%.2f' % veiculo.preco_promocional }}{% endif %}"
+                               placeholder="Preço com desconto (opcional)"
+                               oninput="atualizarPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label for="fDescontoValidade" class="form-label">Desconto Válido Até</label>
+                        <input type="date" id="fDescontoValidade" name="desconto_validade" class="form-input"
+                               value="{% if veiculo and veiculo.desconto_validade %}{{ veiculo.desconto_validade.strftime('%Y-%m-%d') }}{% endif %}"
+                               oninput="atualizarPreview()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPCIONAIS -->
+            <div class="form-section section-card">
+                <h2 class="form-section-title"><i class="fas fa-list-check" aria-hidden="true"></i> Opcionais</h2>
+                {% for categoria, itens in opcionais_categorias.items() %}
+                <div class="opcionais-categoria">
+                    <h3 class="opcionais-cat-title">{{ categoria }}</h3>
+                    <div class="opcionais-checks">
+                        {% for item in itens %}
+                        <label class="check-custom">
+                            <input type="checkbox" name="opcionais" value="{{ item }}"
+                                   {% if item in opcionais_atuais %}checked{% endif %}>
+                            <span class="check-label">{{ item }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- CONFIGURAÇÕES -->
+            <div class="form-section section-card">
+                <h2 class="form-section-title"><i class="fas fa-toggle-on" aria-hidden="true"></i> Configurações</h2>
+                <div class="form-row">
+                    <label class="check-custom">
+                        <input type="checkbox" name="ativo" id="fAtivo" {% if not veiculo or veiculo.ativo %}checked{% endif %}>
+                        <span class="check-label">Veículo ativo (visível no site)</span>
+                    </label>
+                    <label class="check-custom">
+                        <input type="checkbox" name="blindado" id="fBlindado" {% if veiculo and veiculo.blindado %}checked{% endif %}>
+                        <span class="check-label">Veículo blindado</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- DESCRIÇÃO -->
+            <div class="form-section section-card">
+                <h2 class="form-section-title"><i class="fas fa-align-left" aria-hidden="true"></i> Descrição</h2>
+                <div class="form-group">
+                    <label for="fDescricao" class="form-label">Descrição livre</label>
+                    <textarea id="fDescricao" name="descricao" class="form-input form-textarea" rows="6"
+                              placeholder="Descreva os detalhes do veículo, histórico, estado de conservação...">{{ veiculo.descricao if veiculo else '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- FOTOS -->
+            <div class="form-section section-card">
+                <h2 class="form-section-title"><i class="fas fa-images" aria-hidden="true"></i> Fotos</h2>
+                <p class="form-hint">Arraste para reordenar. A primeira foto é a principal. Máximo 5MB por foto.</p>
+
+                {% if fotos_existentes %}
+                <div class="fotos-existentes" id="fotosExistentes">
+                    {% for foto in fotos_existentes %}
+                    <div class="foto-item" data-id="{{ foto.id }}" draggable="true">
+                        <img src="{{ url_for('static', filename='uploads/veiculos/' + foto.caminho) }}"
+                             alt="Foto existente {{ loop.index }}" loading="lazy">
+                        <button type="button" class="foto-remover" onclick="removerFoto(this, {{ foto.id }}); event.stopPropagation();"
+                                aria-label="Remover foto {{ loop.index }}">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                        </button>
+                        <span class="foto-ordem-badge">{{ loop.index }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="upload-area" id="uploadArea" role="region" aria-label="Área de upload de fotos">
+                    <div class="upload-inner" id="uploadDrop">
+                        <i class="fas fa-cloud-upload-alt upload-icon" aria-hidden="true"></i>
+                        <p>Arraste fotos aqui ou <strong>clique para selecionar</strong></p>
+                        <small>JPG, PNG ou WebP · Máx 5MB por arquivo</small>
+                    </div>
+                    <input type="file" id="fotosInput" name="fotos" multiple accept="image/jpeg,image/png,image/webp"
+                           class="upload-input" aria-label="Selecionar fotos">
+                </div>
+                <div class="fotos-preview" id="fotosPreview"></div>
+            </div>
+
+
+            <!-- AÇÕES -->
+            <div class="form-actions">
+                <a href="{{ url_for('admin.veiculos_lista') }}" class="btn btn--ghost btn--lg">Cancelar</a>
+                <button type="submit" class="btn btn--primary btn--lg">
+                    <i class="fas fa-save" aria-hidden="true"></i> Salvar Veículo
+                </button>
+            </div>
+        </div>
+
+        <!-- LIVE PREVIEW -->
+        <aside class="veiculo-preview-panel" aria-label="Preview do veículo">
+            <h3 class="preview-title"><i class="fas fa-eye" aria-hidden="true"></i> Preview</h3>
+            <div class="veiculo-card preview-card">
+                <div class="card-img-wrapper">
+                    <img id="previewImg" src="{% if veiculo and fotos_existentes %}{{ url_for('static', filename='uploads/veiculos/' ~ fotos_existentes[0].caminho) }}{% else %}{{ url_for('static', filename='images/placeholder_car.png') }}{% endif %}"
+                         alt="Preview do veículo" class="card-img">
+                    <div class="card-badges">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="card-marca" id="previewMarca">MARCA</div>
+                    <h3 class="card-title" id="previewModelo">Modelo Versão</h3>
+                    <div class="card-specs">
+                        <span id="previewAno"><i class="fas fa-calendar-alt"></i> —</span>
+                        <span id="previewKm"><i class="fas fa-tachometer-alt"></i> —</span>
+                    </div>
+                    <div class="card-price">
+                        <span class="price-current" id="previewPreco">R$ —</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </form>
+</div>
+
+<script>
+function atualizarPreview() {
+    document.getElementById('previewMarca').textContent = document.getElementById('fMarca').value || 'MARCA';
+    document.getElementById('previewModelo').textContent =
+        (document.getElementById('fModelo').value || 'Modelo') + ' ' +
+        (document.getElementById('fVersao') ? document.getElementById('fVersao').value : '');
+    const anoFab = document.getElementById('fAnoFab').value;
+    const anoMod = document.getElementById('fAnoMod').value;
+    const previewAno = document.getElementById('previewAno');
+    if (previewAno) {
+        previewAno.innerHTML = `<i class="fas fa-calendar-alt"></i> ${anoFab || '—'}/${anoMod || '—'}`;
+    }
+    const km = document.getElementById('fKm').value.replace(/\D/g, "");
+    const previewKm = document.getElementById('previewKm');
+    if (previewKm) {
+        previewKm.innerHTML = `<i class="fas fa-tachometer-alt"></i> ${km ? parseInt(km).toLocaleString('pt-BR') + ' km' : '—'}`;
+    }
+    const precoInput = document.getElementById('fPreco');
+    const precoRaw = precoInput ? precoInput.value.replace(/\D/g, "") : "0";
+    const preco = parseFloat(precoRaw) / 100;
+    const previewPreco = document.getElementById('previewPreco');
+    if (previewPreco) {
+        previewPreco.textContent = preco ? 'R$ ' + preco.toLocaleString('pt-BR', {minimumFractionDigits: 2}) : 'R$ —';
+    }
+}
+
+function removerFoto(btn, fotoId) {
+    const cur = document.getElementById('fotosRemover').value;
+    document.getElementById('fotosRemover').value = cur ? cur + ',' + fotoId : String(fotoId);
+    btn.closest('.foto-item').remove();
+    atualizarOrdemFotos();
+}
+
+function atualizarImagemPreview() {
+    setTimeout(() => {
+        const previewImg = document.getElementById('previewImg');
+        const primeiraFotoExistente = document.querySelector('#fotosExistentes .foto-item img');
+        const primeiraFotoNova = document.querySelector('#fotosPreview .foto-item img');
+        
+        if (primeiraFotoExistente) {
+            previewImg.src = primeiraFotoExistente.src;
+        } else if (primeiraFotoNova) {
+            previewImg.src = primeiraFotoNova.src;
+        } else {
+            previewImg.src = "/static/images/placeholder_car.png";
+        }
+    }, 50);
+}
+
+function atualizarOrdemFotos() {
+    const items = document.querySelectorAll('#fotosExistentes .foto-item');
+    const ids = Array.from(items).map(el => el.dataset.id);
+    document.getElementById('fotosOrdem').value = ids.join(',');
+    
+    // Atualizar badges de ordem
+    items.forEach((item, idx) => {
+        const badge = item.querySelector('.foto-ordem-badge');
+        if (badge) badge.textContent = idx + 1;
+    });
+    
+    atualizarImagemPreview();
+}
+
+    const fotosInput = document.getElementById('fotosInput');
+    const uploadDrop = document.getElementById('uploadDrop');
+    let arquivosAcumulados = new DataTransfer();
+
+    if (uploadDrop) {
+        uploadDrop.addEventListener('click', () => fotosInput.click());
+        uploadDrop.addEventListener('dragover', (e) => { e.preventDefault(); uploadDrop.classList.add('dragover'); });
+        uploadDrop.addEventListener('dragleave', () => uploadDrop.classList.remove('dragover'));
+        uploadDrop.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadDrop.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length > 0) {
+                Array.from(e.dataTransfer.files).forEach(f => arquivosAcumulados.items.add(f));
+                fotosInput.files = arquivosAcumulados.files;
+                fotosInput.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+
+    fotosInput.addEventListener('change', function() {
+        // Se a mudança veio do clique (botão), também acumulamos
+        if (this.files.length > 0 && this.files !== arquivosAcumulados.files) {
+             // Opcional: limpar se quiser que o "selecionar" substitua, 
+             // mas aqui vamos manter a lógica de acumular para o usuário não perder o que já arrastou
+             Array.from(this.files).forEach(f => {
+                 // Evitar duplicatas simples (mesmo nome/tamanho)
+                 const existe = Array.from(arquivosAcumulados.files).some(af => af.name === f.name && af.size === f.size);
+                 if (!existe) arquivosAcumulados.items.add(f);
+             });
+             this.files = arquivosAcumulados.files;
+        }
+
+        const preview = document.getElementById('fotosPreview');
+        preview.innerHTML = ''; // Limpa preview visual para remontar
+        
+        Array.from(this.files).forEach((file, idx) => {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const div = document.createElement('div');
+                div.className = 'foto-item foto-item--new';
+                // Usando data-idx para ordenar visualmente depois se necessário, mas DOM append já não garante ordem.
+                div.innerHTML = `<img src="${e.target.result}" alt="Nova foto">
+                                 <span class="foto-badge-new">Nova</span>`;
+                preview.appendChild(div);
+                atualizarImagemPreview();
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+
+// Drag reorder fotos existentes
+const fotosContainer = document.getElementById('fotosExistentes');
+if (fotosContainer) {
+    let dragging = null;
+    fotosContainer.addEventListener('dragstart', e => { 
+        dragging = e.target.closest('.foto-item'); 
+        if (dragging) dragging.classList.add('dragging'); 
+    });
+    fotosContainer.addEventListener('dragend', () => { 
+        if (dragging) dragging.classList.remove('dragging'); 
+        dragging = null; 
+        atualizarOrdemFotos(); 
+    });
+    
+    fotosContainer.addEventListener('dragover', e => {
+        e.preventDefault();
+        const draggable = document.querySelector('.dragging');
+        if (!draggable) return;
+
+        const afterElement = getDragAfterElement(fotosContainer, e.clientX, e.clientY);
+        if (afterElement == null) {
+            fotosContainer.appendChild(draggable);
+        } else {
+            fotosContainer.insertBefore(draggable, afterElement);
+        }
+    });
+}
+
+function getDragAfterElement(container, x, y) {
+    const draggableElements = [...container.querySelectorAll('.foto-item:not(.dragging)')];
+    return draggableElements.reduce((closest, child) => {
+        const box = child.getBoundingClientRect();
+        // Verifica distância tanto horizontal quanto vertical para layouts em grid/wrap
+        const offsetX = x - box.left - box.width / 2;
+        const offsetY = y - box.top - box.height / 2;
+        
+        // Peso maior para o eixo Y se houver múltiplas linhas, mas aqui verificamos o ponto central
+        if (Math.abs(offsetY) < box.height / 2 && offsetX < 0 && offsetX > closest.offset) {
+            return { offset: offsetX, element: child };
+        } else if (offsetY < 0 && offsetY > closest.offsetY) {
+             return { offset: closest.offset, offsetY: offsetY, element: child };
+        } else {
+            return closest;
+        }
+    }, { offset: Number.NEGATIVE_INFINITY, offsetY: Number.NEGATIVE_INFINITY }).element;
+}
+
+// Init
+atualizarPreview();
+if (fotosContainer) atualizarOrdemFotos();
+</script>
+{% endblock %}

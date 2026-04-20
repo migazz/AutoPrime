@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+{% block title %}Estoque de Veículos | {{ site_config.get('nome_empresa', 'AutoPrime') }}{% endblock %}
+{% block meta_description %}Explore nosso estoque completo de veículos seminovos. Carros, motos, caminhões e náuticos com filtros avançados e melhores condições de financiamento.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estoque.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- BREADCRUMB -->
+<nav class="breadcrumb-bar" aria-label="Navegação de breadcrumb">
+    <div class="container">
+        <ol class="breadcrumb" role="list">
+            <li aria-current="page">Catálogo de Veículos</li>
+        </ol>
+    </div>
+</nav>
+
+<div class="estoque-layout">
+    <!-- FILTROS LATERAIS -->
+    <aside class="filtros-sidebar" id="filtrosSidebar" role="complementary" aria-label="Filtros de busca">
+        <div class="filtros-header">
+            <h2 class="filtros-title"><i class="fas fa-sliders-h" aria-hidden="true"></i> Filtros</h2>
+            <button class="filtros-close" id="filtrosClose" aria-label="Fechar filtros">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form class="filtros-form" id="filtrosForm" action="{{ url_for('public.estoque') }}" method="GET">
+            <!-- Tipo -->
+            <div class="filtro-group">
+                <h3 class="filtro-label">Tipo de Veículo</h3>
+                <div class="filtro-radios">
+                    <label class="radio-custom">
+                        <input type="radio" name="tipo" value="" {% if not tipo %}checked{% endif %}>
+                        <span class="radio-label">Todos</span>
+                    </label>
+                    <label class="radio-custom">
+                        <input type="radio" name="tipo" value="carro" {% if tipo=='carro' %}checked{% endif %}>
+                        <span class="radio-label"><i class="fas fa-car" aria-hidden="true"></i> Carro</span>
+                    </label>
+                    <label class="radio-custom">
+                        <input type="radio" name="tipo" value="moto" {% if tipo=='moto' %}checked{% endif %}>
+                        <span class="radio-label"><i class="fas fa-motorcycle" aria-hidden="true"></i> Moto</span>
+                    </label>
+                    <label class="radio-custom">
+                        <input type="radio" name="tipo" value="caminhao" {% if tipo=='caminhao' %}checked{% endif %}>
+                        <span class="radio-label"><i class="fas fa-truck" aria-hidden="true"></i> Caminhão</span>
+                    </label>
+                    <label class="radio-custom">
+                        <input type="radio" name="tipo" value="nautico" {% if tipo=='nautico' %}checked{% endif %}>
+                        <span class="radio-label"><i class="fas fa-ship" aria-hidden="true"></i> Náutico</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Marca -->
+            <div class="filtro-group">
+                <label for="filtroMarca" class="filtro-label">Marca</label>
+                <select id="filtroMarca" name="marca" class="filtro-select">
+                    <option value="">Todas as marcas</option>
+                    {% for m in marcas_disp %}
+                    <option value="{{ m }}" {% if marca==m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Modelo (dependente) -->
+            <div class="filtro-group">
+                <label for="filtroModelo" class="filtro-label">Modelo</label>
+                <select id="filtroModelo" name="modelo" class="filtro-select">
+                    <option value="">Todos os modelos</option>
+                    {% for m in modelos_disp %}
+                    <option value="{{ m }}" {% if modelo==m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Preço -->
+            <div class="filtro-group">
+                <h3 class="filtro-label">Faixa de Preço</h3>
+                <div class="dual-range-wrapper" data-min="0" data-max="500000">
+                    <div class="dual-range-track" id="priceTrack">
+                        <div class="dual-range-fill" id="priceFill"></div>
+                        <input type="range" id="priceMin" name="preco_min" class="dual-range dual-range--min"
+                               min="0" max="500000" step="5000" value="{{ preco_min or 0 }}" aria-label="Preço mínimo">
+                        <input type="range" id="priceMax" name="preco_max" class="dual-range dual-range--max"
+                               min="0" max="500000" step="5000" value="{{ preco_max if preco_max < 99999999 else 500000 }}" aria-label="Preço máximo">
+                    </div>
+                    <div class="dual-range-labels">
+                        <span id="priceMinLabel">R$ <span id="priceMinVal">0</span></span>
+                        <span id="priceMaxLabel">R$ <span id="priceMaxVal">500.000</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ano -->
+            <div class="filtro-group">
+                <h3 class="filtro-label">Ano do Modelo</h3>
+                <div class="dual-range-wrapper" data-min="2000" data-max="2026">
+                    <div class="dual-range-track" id="yearTrack">
+                        <div class="dual-range-fill" id="yearFill"></div>
+                        <input type="range" id="yearMin" name="ano_min" class="dual-range dual-range--min"
+                               min="2000" max="2026" step="1" value="{{ ano_min or 2000 }}" aria-label="Ano mínimo">
+                        <input type="range" id="yearMax" name="ano_max" class="dual-range dual-range--max"
+                               min="2000" max="2026" step="1" value="{{ ano_max if ano_max < 2030 else 2026 }}" aria-label="Ano máximo">
+                    </div>
+                    <div class="dual-range-labels">
+                        <span id="yearMinLabel"><span id="yearMinVal">2000</span></span>
+                        <span id="yearMaxLabel"><span id="yearMaxVal">2026</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combustível -->
+            <div class="filtro-group">
+                <h3 class="filtro-label">Combustível</h3>
+                <div class="filtro-checks">
+                    {% for comb in ['flex', 'gasolina', 'diesel', 'eletrico', 'hibrido', 'alcool', 'gnv'] %}
+                    <label class="check-custom">
+                        <input type="checkbox" name="combustivel" value="{{ comb }}"
+                               {% if comb in combustivel %}checked{% endif %}>
+                        <span class="check-label">{{ comb|capitalize }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Câmbio -->
+            <div class="filtro-group">
+                <h3 class="filtro-label">Câmbio</h3>
+                <div class="filtro-checks">
+                    {% for camb_opt in [('manual','Manual'), ('automatico','Automático'), ('cvt','CVT'), ('semiautomatico','Semiautomático')] %}
+                    <label class="check-custom">
+                        <input type="checkbox" name="cambio" value="{{ camb_opt[0] }}"
+                               {% if camb_opt[0] in cambio %}checked{% endif %}>
+                        <span class="check-label">{{ camb_opt[1] }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Blindado -->
+            <div class="filtro-group">
+                <div class="toggle-row">
+                    <span class="filtro-label">Apenas Blindados</span>
+                    <label class="toggle-switch" aria-label="Filtrar apenas blindados">
+                        <input type="checkbox" name="blindado" value="1" id="filtroBlindado"
+                               {% if blindado=='1' %}checked{% endif %}>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Cor -->
+            <div class="filtro-group">
+                <h3 class="filtro-label">Cor</h3>
+                <div class="cores-grid" id="coresGrid">
+                    <button type="button" class="cor-chip {% if not cor %}active{% endif %}" data-cor="" aria-label="Todas as cores">Todas</button>
+                    {% for c in cores_disp %}
+                    <button type="button" class="cor-chip {% if cor==c %}active{% endif %}" data-cor="{{ c }}" aria-label="{{ c }}">{{ c }}</button>
+                    {% endfor %}
+                    <input type="hidden" name="cor" id="corInput" value="{{ cor }}">
+                </div>
+            </div>
+
+            <div class="filtro-actions">
+                <button type="submit" class="btn btn--primary btn--full">
+                    <i class="fas fa-search" aria-hidden="true"></i> Aplicar Filtros
+                </button>
+                <a href="{{ url_for('public.estoque') }}" class="btn btn--ghost btn--full">
+                    <i class="fas fa-times" aria-hidden="true"></i> Limpar Filtros
+                </a>
+            </div>
+        </form>
+    </aside>
+
+    <!-- RESULTADOS -->
+    <main class="estoque-main" id="conteudo-principal" role="main">
+        <!-- Barra de controles -->
+        <div class="estoque-controls">
+            <div class="estoque-count">
+                <strong>{{ total_encontrados }}</strong> veículo{{ 's' if total_encontrados != 1 }} encontrado{{ 's' if total_encontrados != 1 }}
+            </div>
+            <div class="estoque-right-controls">
+                <!-- Ordenação -->
+                <div class="sort-wrapper">
+                    <label for="ordemSelect" class="sr-only">Ordenar por</label>
+                    <select id="ordemSelect" class="sort-select" aria-label="Ordenar resultados">
+                        <option value="recente" {% if ordem=='recente' %}selected{% endif %}>Mais recentes</option>
+                        <option value="menor_preco" {% if ordem=='menor_preco' %}selected{% endif %}>Menor preço</option>
+                        <option value="maior_preco" {% if ordem=='maior_preco' %}selected{% endif %}>Maior preço</option>
+                        <option value="mais_novo" {% if ordem=='mais_novo' %}selected{% endif %}>Mais novo</option>
+                        <option value="menos_rodado" {% if ordem=='menos_rodado' %}selected{% endif %}>Menos rodado</option>
+                    </select>
+                </div>
+
+                <!-- Botão filtros mobile -->
+                <button class="btn btn--outline btn--sm filtros-toggle" id="filtrosToggle" aria-label="Abrir painel de filtros" aria-expanded="false" aria-controls="filtrosSidebar">
+                    <i class="fas fa-sliders-h" aria-hidden="true"></i> Filtros
+                </button>
+            </div>
+        </div>
+
+        <!-- Grid de veículos -->
+        {% if veiculos %}
+        <div class="veiculos-grid" id="veiculosGrid">
+            {% for v in veiculos %}
+            {% set foto = v.get_foto_principal() %}
+            {% set fotos_lista = v.fotos.all() %}
+            <article class="veiculo-card" role="article">
+                <div class="card-img-wrapper">
+                    <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}" aria-label="Ver detalhes de {{ v.titulo }}">
+                        {% if foto %}
+                        <img src="{{ url_for('static', filename='uploads/veiculos/' + foto.caminho) }}"
+                             alt="{{ v.titulo }}" class="card-img" loading="lazy"
+                             data-fotos="{{ fotos_lista|map(attribute='caminho')|list|tojson }}">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/placeholder_car.png') }}"
+                             alt="Foto não disponível para {{ v.titulo }}" class="card-img card-img--placeholder" loading="lazy">
+                        {% endif %}
+                    </a>
+
+                    <!-- Badges -->
+                    <div class="card-badges">
+                        {% if v.blindado %}
+                        <span class="badge badge--blindado" title="Veículo blindado"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
+                        {% endif %}
+                        {% set promo = v.get_preco_promocional_ativo() %}
+                        {% if promo %}
+                        <span class="badge badge--promo">🔥 Promoção</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Mini galeria carrossel -->
+                    {% if fotos_lista|length > 1 %}
+                    <button class="card-arrow card-arrow--prev" aria-label="Foto anterior">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="card-arrow card-arrow--next" aria-label="Próxima foto">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                    <div class="card-dots" role="tablist" aria-label="Fotos do veículo">
+                        {% for f in fotos_lista[:8] %}
+                        <button class="card-dot {% if loop.first %}active{% endif %}"
+                                data-foto="{{ url_for('static', filename='uploads/veiculos/' + f.caminho) }}"
+                                data-index="{{ loop.index0 }}"
+                                role="tab" aria-label="Foto {{ loop.index }}"
+                                aria-selected="{{ 'true' if loop.first else 'false' }}"></button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+
+                </div>
+
+                <div class="card-body">
+                    <div class="card-marca">{{ v.marca }}</div>
+                    <h3 class="card-title">
+                        <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}">
+                            {{ v.modelo }} {{ v.versao }}
+                        </a>
+                    </h3>
+                    <div class="card-specs">
+                        <span title="Ano"><i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ v.ano_fabricacao }}/{{ v.ano_modelo }}</span>
+                        <span title="Quilometragem"><i class="fas fa-tachometer-alt" aria-hidden="true"></i> {{ v.quilometragem|quilometragem }}</span>
+                        <span title="Combustível"><i class="fas fa-gas-pump" aria-hidden="true"></i> {{ v.combustivel|capitalize }}</span>
+                        <span title="Câmbio"><i class="fas fa-cog" aria-hidden="true"></i> {{ v.cambio|capitalize }}</span>
+                    </div>
+                    <div class="card-price">
+                        {% if promo %}
+                        <span class="price-old">{{ v.preco|moeda }}</span>
+                        <span class="price-current" aria-label="Preço promocional {{ promo|moeda }}">{{ promo|moeda }}</span>
+                        {% if v.desconto_validade %}
+                        <div style="font-size: 10px; color: var(--color-error); margin-top: 2px;">Válido até {{ v.desconto_validade.strftime('%d/%m/%Y') }}</div>
+                        {% endif %}
+                        {% else %}
+                        <span class="price-current" aria-label="Preço {{ v.preco|moeda }}">{{ v.preco|moeda }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-actions">
+                        <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}" class="btn btn--primary btn--sm">
+                            Ver Detalhes
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- Paginação -->
+        {% if paginacao.pages > 1 %}
+        <nav class="paginacao" aria-label="Paginação dos resultados">
+            <ul class="paginacao-list" role="list">
+                {% if paginacao.has_prev %}
+                <li>
+                    <a href="{{ url_for('public.estoque', pagina=paginacao.prev_num, tipo=tipo, marca=marca, modelo=modelo, preco_min=preco_min, preco_max=preco_max, ano_min=ano_min, ano_max=ano_max, ordem=ordem) }}"
+                       class="paginacao-btn" aria-label="Página anterior">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for p in paginacao.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if p %}
+                    <li>
+                        <a href="{{ url_for('public.estoque', pagina=p, tipo=tipo, marca=marca, modelo=modelo, preco_min=preco_min, preco_max=preco_max, ano_min=ano_min, ano_max=ano_max, ordem=ordem) }}"
+                           class="paginacao-btn {% if p == paginacao.page %}active{% endif %}"
+                           {% if p == paginacao.page %}aria-current="page"{% endif %}>{{ p }}</a>
+                    </li>
+                    {% else %}
+                    <li><span class="paginacao-ellipsis" aria-hidden="true">…</span></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if paginacao.has_next %}
+                <li>
+                    <a href="{{ url_for('public.estoque', pagina=paginacao.next_num, tipo=tipo, marca=marca, modelo=modelo, preco_min=preco_min, preco_max=preco_max, ano_min=ano_min, ano_max=ano_max, ordem=ordem) }}"
+                       class="paginacao-btn" aria-label="Próxima página">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <!-- Sem resultados -->
+        <div class="sem-resultados" role="status">
+            <svg class="sem-resultados-svg" viewBox="0 0 200 180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="100" cy="160" rx="80" ry="10" fill="#e0e8ff" opacity="0.5"/>
+                <rect x="30" y="60" width="140" height="90" rx="20" fill="#e8efff" stroke="#2251CC" stroke-width="2"/>
+                <circle cx="70" cy="150" r="18" fill="#4A72E8"/>
+                <circle cx="70" cy="150" r="9" fill="#fff"/>
+                <circle cx="130" cy="150" r="18" fill="#4A72E8"/>
+                <circle cx="130" cy="150" r="9" fill="#fff"/>
+                <rect x="50" y="75" width="100" height="55" rx="10" fill="#fff"/>
+                <path d="M55 95 L145 95" stroke="#FFB800" stroke-width="3" stroke-linecap="round"/>
+                <path d="M55 110 L120 110" stroke="#e0e8ff" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="155" cy="40" r="25" fill="#EF4444" opacity="0.15"/>
+                <path d="M147 40 L163 40 M155 32 L155 48" stroke="#EF4444" stroke-width="3" stroke-linecap="round" transform="rotate(45 155 40)"/>
+            </svg>
+            <h2>Nenhum veículo encontrado</h2>
+            <p>Não encontramos veículos com os filtros selecionados. Tente ampliar sua busca ou cadastre um pedido.</p>
+            <div class="sem-resultados-actions">
+                <a href="{{ url_for('public.estoque') }}" class="btn btn--primary">Ver todo estoque</a>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<!-- Overlay mobile filtros -->
+<div class="filtros-overlay" id="filtrosOverlay" aria-hidden="true"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/filtros.js') }}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Mini Carrossel de fotos no catálogo
+    const cards = document.querySelectorAll('.veiculo-card');
+    cards.forEach(card => {
+        const img = card.querySelector('.card-img');
+        const dots = card.querySelectorAll('.card-dot');
+        const prevBtn = card.querySelector('.card-arrow--prev');
+        const nextBtn = card.querySelector('.card-arrow--next');
+        if (!img || dots.length === 0) return;
+
+        let currentIndex = 0;
+
+        const goToSlide = (index) => {
+            if (index < 0) index = dots.length - 1;
+            if (index >= dots.length) index = 0;
+            currentIndex = index;
+
+            dots.forEach(d => {
+                d.classList.remove('active');
+                d.setAttribute('aria-selected', 'false');
+            });
+            dots[currentIndex].classList.add('active');
+            dots[currentIndex].setAttribute('aria-selected', 'true');
+
+            // Transição suave
+            img.style.opacity = '0.6';
+            setTimeout(() => {
+                img.src = dots[currentIndex].dataset.foto;
+                img.style.opacity = '1';
+            }, 120);
+        };
+
+        // Setas de navegação
+        if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goToSlide(currentIndex - 1);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goToSlide(currentIndex + 1);
+            });
+        }
+
+        // Dots click e hover
+        dots.forEach((dot, idx) => {
+            dot.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goToSlide(idx);
+            });
+            dot.addEventListener('mouseenter', () => {
+                goToSlide(idx);
+            });
+        });
+
+        // Impedir que clique nas setas/dots abra a página do veículo
+        const dotsContainer = card.querySelector('.card-dots');
+        if (dotsContainer) {
+            dotsContainer.addEventListener('click', e => {
+                e.stopPropagation();
+                e.preventDefault();
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

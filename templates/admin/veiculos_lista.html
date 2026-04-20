@@ -1,0 +1,174 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Veículos | Admin AutoPrime{% endblock %}
+{% block page_title %}Gestão de Veículos{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+    <form class="admin-filter-form" method="GET" action="{{ url_for('admin.veiculos_lista') }}" aria-label="Filtros de veículos">
+        <div class="filter-group">
+            <label for="filterTipo" class="sr-only">Tipo</label>
+            <select id="filterTipo" name="tipo" class="filter-select" onchange="this.form.submit()">
+                <option value="">Todos os tipos</option>
+                <option value="carro" {% if tipo=='carro' %}selected{% endif %}>Carro</option>
+                <option value="moto" {% if tipo=='moto' %}selected{% endif %}>Moto</option>
+                <option value="caminhao" {% if tipo=='caminhao' %}selected{% endif %}>Caminhão</option>
+                <option value="nautico" {% if tipo=='nautico' %}selected{% endif %}>Náutico</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filterMarca" class="sr-only">Marca</label>
+            <select id="filterMarca" name="marca" class="filter-select" onchange="this.form.submit()">
+                <option value="">Todas as marcas</option>
+                {% for m in marcas %}
+                <option value="{{ m }}" {% if marca==m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="filterAtivo" class="sr-only">Status</label>
+            <select id="filterAtivo" name="ativo" class="filter-select" onchange="this.form.submit()">
+                <option value="">Todos</option>
+                <option value="1" {% if ativo=='1' %}selected{% endif %}>Ativos</option>
+                <option value="0" {% if ativo=='0' %}selected{% endif %}>Inativos</option>
+            </select>
+        </div>
+        <div class="filter-group filter-group--search">
+            <label for="filterBusca" class="sr-only">Buscar</label>
+            <input type="text" id="filterBusca" name="busca" class="filter-input"
+                   placeholder="Buscar marca, modelo, versão..." value="{{ busca }}">
+            <button type="submit" class="btn btn--primary btn--sm" aria-label="Buscar">
+                <i class="fas fa-search" aria-hidden="true"></i>
+            </button>
+        </div>
+    </form>
+    <a href="{{ url_for('admin.veiculo_novo') }}" class="btn btn--gold btn--sm">
+        <i class="fas fa-plus" aria-hidden="true"></i> Adicionar Veículo
+    </a>
+</div>
+
+<div class="section-card">
+    <p class="table-count">{{ paginacao.total }} veículo(s) encontrado(s)</p>
+    <div class="table-responsive">
+        <table class="admin-table" role="grid" aria-label="Lista de veículos">
+            <thead>
+                <tr>
+                    <th scope="col">Foto</th>
+                    <th scope="col">Veículo</th>
+                    <th scope="col">Ano</th>
+                    <th scope="col">Preço</th>
+                    <th scope="col">Km</th>
+                    <th scope="col">Ativo</th>
+                    <th scope="col">Destaque</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in paginacao.items %}
+                {% set foto = v.get_foto_principal() %}
+                <tr id="veiculo-row-{{ v.id }}">
+                    <td>
+                        {% if foto %}
+                        <img src="{{ url_for('static', filename='uploads/veiculos/thumb_' + foto.caminho) }}"
+                             alt="{{ v.titulo }}" class="table-thumb" loading="lazy">
+                        {% else %}
+                        <div class="table-thumb-placeholder" aria-label="Sem foto"><i class="fas fa-car"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ v.marca }} {{ v.modelo }}</strong>
+                        <small class="table-sub">{{ v.versao }}</small>
+                    </td>
+                    <td>{{ v.ano_fabricacao }}/{{ v.ano_modelo }}</td>
+                    <td>{{ v.preco|moeda }}</td>
+                    <td>{{ v.quilometragem|quilometragem }}</td>
+                    <td>
+                        <button class="toggle-btn {% if v.ativo %}toggle-btn--on{% endif %}"
+                                data-id="{{ v.id }}" data-action="toggle-ativo"
+                                aria-label="{{ 'Desativar' if v.ativo else 'Ativar' }} veículo {{ v.titulo }}"
+                                aria-pressed="{{ 'true' if v.ativo else 'false' }}">
+                            <i class="fas {% if v.ativo %}fa-check-circle{% else %}fa-times-circle{% endif %}" aria-hidden="true"></i>
+                            {{ 'Ativo' if v.ativo else 'Inativo' }}
+                        </button>
+                    </td>
+                    <td>
+                        <button class="toggle-btn {% if v.destaque %}toggle-btn--gold{% endif %}"
+                                data-id="{{ v.id }}" data-action="toggle-destaque"
+                                aria-label="{{ 'Remover destaque' if v.destaque else 'Marcar como destaque' }} de {{ v.titulo }}"
+                                aria-pressed="{{ 'true' if v.destaque else 'false' }}">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            {{ 'Sim' if v.destaque else 'Não' }}
+                        </button>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ url_for('admin.veiculo_editar', id=v.id) }}" class="table-action-btn table-action-btn--edit" aria-label="Editar {{ v.titulo }}">
+                                <i class="fas fa-edit" aria-hidden="true"></i>
+                            </a>
+                            <button class="table-action-btn table-action-btn--delete" onclick="confirmarExclusao({{ v.id }}, '{{ v.titulo }}')" aria-label="Excluir {{ v.titulo }}">
+                                <i class="fas fa-trash" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="table-empty">Nenhum veículo encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginação admin -->
+    {% if paginacao.pages > 1 %}
+    <nav class="paginacao" aria-label="Paginação">
+        <ul class="paginacao-list" role="list">
+            {% if paginacao.has_prev %}
+            <li><a href="{{ url_for('admin.veiculos_lista', pagina=paginacao.prev_num, tipo=tipo, marca=marca, ativo=ativo, busca=busca) }}" class="paginacao-btn">‹</a></li>
+            {% endif %}
+            {% for p in paginacao.iter_pages() %}
+                {% if p %}
+                <li><a href="{{ url_for('admin.veiculos_lista', pagina=p, tipo=tipo, marca=marca, ativo=ativo, busca=busca) }}" class="paginacao-btn {% if p==paginacao.page %}active{% endif %}">{{ p }}</a></li>
+                {% else %}
+                <li><span class="paginacao-ellipsis">…</span></li>
+                {% endif %}
+            {% endfor %}
+            {% if paginacao.has_next %}
+            <li><a href="{{ url_for('admin.veiculos_lista', pagina=paginacao.next_num, tipo=tipo, marca=marca, ativo=ativo, busca=busca) }}" class="paginacao-btn">›</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+<div class="modal" id="modalExcluir" role="dialog" aria-label="Confirmar exclusão" aria-modal="true" hidden>
+    <div class="modal-overlay" id="modalExcluirOverlay"></div>
+    <div class="modal-content modal-content--sm">
+        <div class="modal-header">
+            <h2 class="modal-title">Confirmar exclusão</h2>
+        </div>
+        <p id="modalExcluirMsg">Tem certeza que deseja excluir este veículo? Esta ação não pode ser desfeita.</p>
+        <div class="modal-actions">
+            <button class="btn btn--ghost" onclick="fecharModalExcluir()">Cancelar</button>
+            <form id="formExcluir" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn--error">
+                    <i class="fas fa-trash" aria-hidden="true"></i> Excluir
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarExclusao(id, titulo) {
+    document.getElementById('modalExcluirMsg').textContent = `Excluir "${titulo}"? Esta ação não pode ser desfeita.`;
+    document.getElementById('formExcluir').action = `/admin/veiculos/${id}/excluir`;
+    const modal = document.getElementById('modalExcluir');
+    modal.hidden = false;
+    document.getElementById('modalExcluirOverlay').addEventListener('click', fecharModalExcluir);
+}
+function fecharModalExcluir() {
+    document.getElementById('modalExcluir').hidden = true;
+}
+</script>
+{% endblock %}

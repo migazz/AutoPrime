@@ -1,0 +1,94 @@
+<div class="simulador-card" id="simuladorWidget">
+    <form class="simulador-form" id="simuladorForm" novalidate>
+        <input type="hidden" name="veiculo_id" id="simVeiculoId" value="{{ veiculo.id if veiculo else '' }}">
+
+        <div class="sim-grid">
+            <div class="form-group">
+                <label for="simValor" class="form-label">Valor do Veículo (R$)</label>
+                <input type="text" id="simValor" name="valor_veiculo" class="form-input mask-currency"
+                       value="{{ veiculo.get_preco_display() if veiculo else '' }}"
+                       placeholder="R$ 0,00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="simEntrada" class="form-label">Entrada: <span id="simEntradaPercent">0%</span></label>
+                <input type="range" id="simEntradaRange" class="sim-range"
+                       min="0" max="70" step="1" value="20" aria-label="Porcentagem de entrada">
+                <input type="text" id="simEntrada" name="entrada" class="form-input mask-currency"
+                       placeholder="R$ 0,00">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Prazo</label>
+                <div class="prazo-btns" role="group" aria-label="Selecione o prazo em meses">
+                    {% for p in [12, 24, 36, 48, 60] %}
+                    <button type="button" class="prazo-btn {% if p == 36 %}active{% endif %}"
+                            data-prazo="{{ p }}" aria-pressed="{{ 'true' if p == 36 else 'false' }}">
+                        {{ p }}x
+                    </button>
+                    {% endfor %}
+                </div>
+                <input type="hidden" id="simPrazo" name="prazo_meses" value="36">
+            </div>
+
+            <div class="form-group">
+                <label for="simRenda" class="form-label">Renda Mensal (R$)</label>
+                <input type="text" id="simRenda" name="renda_mensal" class="form-input mask-currency"
+                       placeholder="R$ 0,00">
+            </div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="sim-resultado" id="simResultado" aria-live="polite">
+            <div class="sim-resultado-inner">
+                <div class="sim-parcela-label">Parcela Estimada</div>
+                <div class="sim-parcela" id="simParcela">R$ —</div>
+                <div class="sim-detalhes">
+                    <div class="sim-detalhe-item">
+                        <span>Valor financiado</span>
+                        <strong id="simFinanciado">—</strong>
+                    </div>
+                    <div class="sim-detalhe-item">
+                        <span>Total a pagar</span>
+                        <strong id="simTotal">—</strong>
+                    </div>
+                    <div class="sim-detalhe-item">
+                        <span>Taxa mensal</span>
+                        <strong id="simTaxa">{{ "%.2f"|format(taxa_padrao|float if taxa_padrao is defined else 1.49) }}% a.m.</strong>
+                    </div>
+                    <div class="sim-detalhe-item">
+                        <span>CET (Custo Efetivo Total)</span>
+                        <strong id="simCET">—</strong>
+                    </div>
+                </div>
+                <p class="sim-aviso">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    Simulação sem compromisso. Sujeita a análise de crédito e aprovação do banco.
+                </p>
+            </div>
+        </div>
+
+        <!-- Formulário de envio -->
+        <div class="sim-contato-form" id="simContatoForm">
+            <h3 class="sim-contato-title">Receber proposta por email</h3>
+            <div class="sim-contato-grid">
+                <div class="form-group">
+                    <label for="simNome" class="form-label">Nome *</label>
+                    <input type="text" id="simNome" name="nome" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="simEmail" class="form-label">Email *</label>
+                    <input type="email" id="simEmail" name="email" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="simTelefone" class="form-label">Telefone</label>
+                    <input type="tel" id="simTelefone" name="telefone" class="form-input">
+                </div>
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg btn--full">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar Simulação
+            </button>
+            <div class="form-feedback" id="simFeedback" role="alert" aria-live="polite"></div>
+        </div>
+    </form>
+</div>

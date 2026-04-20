@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}{{ veiculo.titulo }} | {{ site_config.get('nome_empresa', 'AutoPrime') }}{% endblock %}
+{% block meta_description %}{{ veiculo.titulo }} - {{ veiculo.ano_fabricacao }}/{{ veiculo.ano_modelo }}, {{ veiculo.quilometragem|quilometragem }}, {{ veiculo.combustivel }}. Confira fotos, ficha técnica e simule o financiamento.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/detalhes.css') }}">
+<style>
+    /* Ocultar botão flutuante nesta página conforme pedido */
+    .whatsapp-float { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- BREADCRUMB -->
+<nav class="breadcrumb-bar" aria-label="Navegação de breadcrumb">
+    <div class="container">
+        <ol class="breadcrumb" role="list">
+            <li><a href="{{ url_for('public.estoque') }}">Catálogo de Veículos</a></li>
+            <li aria-current="page">{{ veiculo.marca }} {{ veiculo.modelo }}</li>
+        </ol>
+    </div>
+</nav>
+
+<div class="detalhes-container container">
+    <div class="detalhes-grid">
+        <!-- GALERIA -->
+        <div class="galeria-section">
+            <div class="galeria-main-wrapper">
+                {% if fotos %}
+                <div class="galeria-main" id="galeriaMain">
+                    <img id="fotoAtual" src="{{ url_for('static', filename='uploads/veiculos/' + fotos[0].caminho) }}"
+                         alt="{{ veiculo.titulo }} - foto principal" class="galeria-img" loading="eager">
+                    <button class="galeria-fullscreen-btn" id="fullscreenBtn" aria-label="Ver foto em tela cheia">
+                        <i class="fas fa-expand" aria-hidden="true"></i>
+                    </button>
+                    {% if fotos|length > 1 %}
+                    <button class="galeria-nav galeria-nav--prev" id="galeriaPrev" aria-label="Foto anterior">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="galeria-nav galeria-nav--next" id="galeriaNext" aria-label="Próxima foto">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                    {% endif %}
+                </div>
+
+                {% if fotos|length > 1 %}
+                <div class="galeria-thumbs" id="galeriaThumbs" role="tablist" aria-label="Miniaturas das fotos">
+                    {% for f in fotos %}
+                    <button class="thumb-btn {% if loop.first %}active{% endif %}"
+                            data-src="{{ url_for('static', filename='uploads/veiculos/' + f.caminho) }}"
+                            data-alt="{{ veiculo.titulo }} - foto {{ loop.index }}"
+                            data-index="{{ loop.index0 }}"
+                            role="tab" aria-label="Ver foto {{ loop.index }}"
+                            aria-selected="{{ 'true' if loop.first else 'false' }}">
+                        <img src="{{ url_for('static', filename='uploads/veiculos/' + f.caminho) }}"
+                             alt="{{ veiculo.titulo }} miniatura {{ loop.index }}" loading="lazy">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% else %}
+                <div class="galeria-main">
+                    <img src="{{ url_for('static', filename='images/placeholder_car.png') }}"
+                         alt="{{ veiculo.titulo }} - sem foto disponível" class="galeria-img galeria-img--placeholder">
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- FICHA TÉCNICA EM TABS -->
+            <div class="tabs-section" role="region" aria-label="Ficha técnica">
+                <div class="tabs-header" role="tablist">
+                    <button class="tab-btn active" role="tab" aria-selected="true"
+                            aria-controls="tab-dados" id="btn-dados">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i> Dados Gerais
+                    </button>
+                    <button class="tab-btn" role="tab" aria-selected="false"
+                            aria-controls="tab-opcionais" id="btn-opcionais">
+                        <i class="fas fa-list-check" aria-hidden="true"></i> Opcionais
+                    </button>
+                    <button class="tab-btn" role="tab" aria-selected="false"
+                            aria-controls="tab-descricao" id="btn-descricao">
+                        <i class="fas fa-align-left" aria-hidden="true"></i> Descrição
+                    </button>
+                </div>
+
+                <div class="tab-content active" id="tab-dados" role="tabpanel" aria-labelledby="btn-dados">
+                    <div class="ficha-grid">
+                        <div class="ficha-item">
+                            <span class="ficha-key">Tipo</span>
+                            <span class="ficha-val">{{ veiculo.tipo|capitalize }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Marca</span>
+                            <span class="ficha-val">{{ veiculo.marca }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Modelo</span>
+                            <span class="ficha-val">{{ veiculo.modelo }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Versão</span>
+                            <span class="ficha-val">{{ veiculo.versao or '—' }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Ano Fab./Modelo</span>
+                            <span class="ficha-val">{{ veiculo.ano_fabricacao }}/{{ veiculo.ano_modelo }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Cor</span>
+                            <span class="ficha-val">{{ veiculo.cor or '—' }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Cor Interna</span>
+                            <span class="ficha-val">{{ veiculo.cor_interna or '—' }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Portas</span>
+                            <span class="ficha-val">{{ veiculo.numero_portas or '—' }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Combustível</span>
+                            <span class="ficha-val">{{ veiculo.combustivel|capitalize }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Câmbio</span>
+                            <span class="ficha-val">{{ veiculo.cambio|capitalize }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Quilometragem</span>
+                            <span class="ficha-val">{{ veiculo.quilometragem|quilometragem }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Placa Final</span>
+                            <span class="ficha-val">{{ veiculo.placa_final or '—' }}</span>
+                        </div>
+                        <div class="ficha-item">
+                            <span class="ficha-key">Blindado</span>
+                            <span class="ficha-val {% if veiculo.blindado %}ficha-val--yes{% endif %}">
+                                {% if veiculo.blindado %}<i class="fas fa-shield-alt" aria-hidden="true"></i> Sim{% else %}Não{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-opcionais" role="tabpanel" aria-labelledby="btn-opcionais" hidden>
+                    {% if opcionais %}
+                    <div class="opcionais-grid">
+                        {% for opc in opcionais %}
+                        <div class="opcional-item">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                            <span>{{ opc }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Nenhum opcional cadastrado para este veículo.</p>
+                    {% endif %}
+                </div>
+
+                <div class="tab-content" id="tab-descricao" role="tabpanel" aria-labelledby="btn-descricao" hidden>
+                    {% if veiculo.descricao %}
+                    <div class="descricao-text">{{ veiculo.descricao }}</div>
+                    {% else %}
+                    <p class="text-muted">Nenhuma descrição adicional cadastrada.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- PAINEL LATERAL -->
+        <aside class="detalhes-sidebar" role="complementary" aria-label="Informações e ações do veículo">
+            <div class="sidebar-sticky">
+                <div class="sidebar-preco">
+                    <div class="sidebar-titulo">{{ veiculo.titulo }}</div>
+                    {% set promo_atual = veiculo.get_preco_promocional_ativo() %}
+                    {% if promo_atual %}
+                    <div class="sidebar-preco-old" aria-label="Preço Original">{{ veiculo.preco|moeda }}</div>
+                    <div class="sidebar-preco-atual" aria-label="Preço promocional {{ promo_atual|moeda }}">{{ promo_atual|moeda }}</div>
+                    {% if veiculo.desconto_validade %}
+                    <div style="font-size: 11px; font-weight: bold; color: var(--color-error); text-transform: uppercase; margin-bottom: 0.5rem;">
+                        Oferta válida até {{ veiculo.desconto_validade.strftime('%d/%m/%Y') }}
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="sidebar-preco-atual" aria-label="Preço {{ veiculo.preco|moeda }}">{{ veiculo.preco|moeda }}</div>
+                    {% endif %}
+                    <div class="sidebar-views">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                        <span>{{ veiculo.visualizacoes }} visualizações</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-actions">
+                    <a href="https://wa.me/55{{ site_config.get('whatsapp','11999999999')|replace('(', '')|replace(')', '')|replace(' ', '')|replace('-', '') }}?text=Olá!%20Tenho%20interesse%20no%20{{ veiculo.titulo|urlencode }}.%20{{ request.url|urlencode }}"
+                       class="btn btn--whatsapp btn--full btn--lg" target="_blank" rel="noopener noreferrer"
+                       aria-label="Perguntar sobre este veículo no WhatsApp">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Falar no WhatsApp
+                    </a>
+                </div>
+
+                <!-- Compartilhar -->
+                <div class="sidebar-share">
+                    <span class="share-label">Compartilhar:</span>
+                    <div class="share-buttons">
+                        <button class="share-btn" id="shareCopy" aria-label="Copiar link do veículo">
+                            <i class="fas fa-link" aria-hidden="true"></i>
+                        </button>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.url|urlencode }}"
+                           class="share-btn share-btn--facebook" target="_blank" rel="noopener noreferrer"
+                           aria-label="Compartilhar no Facebook">
+                            <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+
+    <!-- RELACIONADOS -->
+    {% if relacionados %}
+    <section class="relacionados-section" aria-label="Veículos relacionados">
+        <div class="section-header">
+            <h2 class="section-title">Você também pode gostar</h2>
+        </div>
+        <div class="relacionados-grid">
+            {% for v in relacionados %}
+            {% set foto = v.get_foto_principal() %}
+            <article class="veiculo-card veiculo-card--sm" role="article">
+                <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}" class="card-img-link" aria-label="Ver {{ v.titulo }}">
+                    <div class="card-img-wrapper">
+                        {% if foto %}
+                        <img src="{{ url_for('static', filename='uploads/veiculos/' + foto.caminho) }}"
+                             alt="{{ v.titulo }}" class="card-img" loading="lazy">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/placeholder_car.png') }}"
+                             alt="Sem foto - {{ v.titulo }}" class="card-img card-img--placeholder" loading="lazy">
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="card-body">
+                    <div class="card-marca">{{ v.marca }}</div>
+                    <h3 class="card-title"><a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}">{{ v.modelo }}</a></h3>
+                    <div class="card-specs">
+                        <span><i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ v.ano_modelo }}</span>
+                        <span><i class="fas fa-tachometer-alt" aria-hidden="true"></i> {{ v.quilometragem|quilometragem }}</span>
+                    </div>
+                    <div class="card-price">
+                        {% set promo = v.get_preco_promocional_ativo() %}
+                        {% if promo %}
+                        <span class="price-old">{{ v.preco|moeda }}</span>
+                        <span class="price-current">{{ promo|moeda }}</span>
+                        {% else %}
+                        <span class="price-current">{{ v.preco|moeda }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Visualização de foto em tela cheia" aria-modal="true" hidden>
+    <div class="lightbox-overlay" id="lightboxOverlay"></div>
+    <div class="lightbox-content">
+        <img id="lightboxImg" src="" alt="" class="lightbox-img">
+        <button class="lightbox-close" id="lightboxClose" aria-label="Fechar visualização">
+            <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+        <button class="lightbox-nav lightbox-nav--prev" id="lightboxPrev" aria-label="Foto anterior">
+            <i class="fas fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button class="lightbox-nav lightbox-nav--next" id="lightboxNext" aria-label="Próxima foto">
+            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <div class="lightbox-counter" aria-live="polite"></div>
+    </div>
+</div>
+
+
+<script>
+    // Dados das fotos para galeria/lightbox
+    window.FOTOS_DATA = [
+        {% for f in fotos %}
+        {
+            src: "{{ url_for('static', filename='uploads/veiculos/' + f.caminho) }}",
+            alt: "{{ veiculo.titulo }} - foto {{ loop.index }}"
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    window.VEICULO_TITULO = "{{ veiculo.titulo }}";
+    window.VEICULO_ID = {{ veiculo.id }};
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/galeria.js') }}" defer></script>
+{% endblock %}

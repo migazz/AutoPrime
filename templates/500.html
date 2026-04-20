@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}500 - Erro interno | AutoPrime{% endblock %}
+{% block content %}
+<div class="error-page container">
+    <div class="error-content">
+        <div class="error-code">500</div>
+        <h1>Erro interno do servidor</h1>
+        <p>Algo deu errado. Nossa equipe foi notificada. Tente novamente em alguns minutos.</p>
+        <a href="{{ url_for('public.index') }}" class="btn btn--primary btn--lg">Voltar para Home</a>
+    </div>
+</div>
+{% endblock %}

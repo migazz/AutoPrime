@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin | AutoPrime{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar" role="navigation" aria-label="Menu administrativo">
+        <div class="sidebar-header">
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-logo">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AutoPrime Admin" height="40">
+            </a>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Fechar sidebar">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav" role="navigation" aria-label="Navegação admin">
+            <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i class="fas fa-chart-line" aria-hidden="true"></i> <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('admin.veiculos_lista') }}" class="sidebar-link {% if 'veiculo' in request.endpoint %}active{% endif %}">
+                <i class="fas fa-car" aria-hidden="true"></i> <span>Veículos</span>
+            </a>
+            <div class="sidebar-divider"></div>
+            <a href="{{ url_for('admin.configuracoes') }}" class="sidebar-link {% if request.endpoint == 'admin.configuracoes' %}active{% endif %}">
+                <i class="fas fa-cogs" aria-hidden="true"></i> <span>Configurações</span>
+            </a>
+            <a href="{{ url_for('admin.alterar_senha') }}" class="sidebar-link {% if request.endpoint == 'admin.alterar_senha' %}active{% endif %}">
+                <i class="fas fa-key" aria-hidden="true"></i> <span>Alterar Senha</span>
+            </a>
+            <a href="{{ url_for('public.index') }}" class="sidebar-link" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> <span>Ver Site</span>
+            </a>
+            <a href="{{ url_for('admin.logout') }}" class="sidebar-link sidebar-link--logout">
+                <i class="fas fa-sign-out-alt" aria-hidden="true"></i> <span>Sair</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar" aria-hidden="true">
+                {{ current_user.nome[0]|upper }}
+            </div>
+            <div class="sidebar-user-info">
+                <strong>{{ current_user.nome }}</strong>
+                <span>{{ current_user.nivel|capitalize }}</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="admin-main" id="adminMain">
+        <!-- Topbar -->
+        <header class="admin-topbar" role="banner">
+            <button class="topbar-toggle" id="sidebarToggle" aria-label="Abrir ou fechar menu lateral" aria-expanded="false" aria-controls="adminSidebar">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-actions">
+            </div>
+        </header>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="admin-flash-container">
+            {% for category, message in messages %}
+            <div class="flash flash--{{ category }}" role="alert">
+                <i class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}" aria-hidden="true"></i>
+                {{ message }}
+                <button onclick="this.parentElement.remove()" class="flash-close" aria-label="Fechar">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Conteúdo -->
+        <main class="admin-content" role="main" id="conteudo-principal">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <div class="admin-overlay" id="adminOverlay" aria-hidden="true"></div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/masks.js') }}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

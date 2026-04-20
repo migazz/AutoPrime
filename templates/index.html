@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+{% block title %}{{ site_config.get('nome_empresa', 'AutoPrime') }} | Veículos Seminovos com Procedência Garantida{% endblock %}
+{% block meta_description %}Encontre o veículo dos seus sonhos na {{ site_config.get('nome_empresa', 'AutoPrime') }}. Carros, motos e muito mais com financiamento facilitado e procedência garantida.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero" id="hero" aria-label="Seção principal">
+    <div class="hero-bg" aria-hidden="true">
+        <div class="hero-gradient-anim"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-text animate-fade-up">
+            <span class="hero-tagline">Encontre seu próximo veículo</span>
+            <h1 class="hero-title">Seminovos com <span class="hero-title--gold">Procedência</span> e <span class="hero-title--cyan">Qualidade</span></h1>
+            <p class="hero-subtitle">Mais de {{ total }} veículos disponíveis, financiamento facilitado e suporte completo na sua jornada.</p>
+        </div>
+
+        <!-- Barra de busca rápida -->
+        <form class="hero-search animate-fade-up" action="{{ url_for('public.estoque') }}" method="GET" role="search" aria-label="Busca rápida de veículos">
+            <div class="hero-search-grid">
+                <div class="search-field">
+                    <label for="busca-tipo" class="search-label">Tipo</label>
+                    <select id="busca-tipo" name="tipo" class="search-select">
+                        <option value="">Todos os tipos</option>
+                        <option value="carro">Carro</option>
+                        <option value="moto">Moto</option>
+                        <option value="caminhao">Caminhão</option>
+                        <option value="nautico">Náutico</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="busca-marca" class="search-label">Marca</label>
+                    <select id="busca-marca" name="marca" class="search-select">
+                        <option value="">Todas as marcas</option>
+                        {% for m in marcas %}
+                        <option value="{{ m }}">{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="busca-modelo" class="search-label">Modelo</label>
+                    <select id="busca-modelo" name="modelo" class="search-select">
+                        <option value="">Todos os modelos</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="busca-preco" class="search-label">Preço máximo</label>
+                    <select id="busca-preco" name="preco_max" class="search-select">
+                        <option value="">Qualquer preço</option>
+                        <option value="30000">Até R$ 30.000</option>
+                        <option value="50000">Até R$ 50.000</option>
+                        <option value="80000">Até R$ 80.000</option>
+                        <option value="120000">Até R$ 120.000</option>
+                        <option value="200000">Até R$ 200.000</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn--gold btn--lg hero-search-btn">
+                <i class="fas fa-search" aria-hidden="true"></i> Buscar Veículos
+            </button>
+        </form>
+    </div>
+    <div class="hero-scroll-hint" aria-hidden="true">
+        <span></span>
+        <small>Role para ver mais</small>
+    </div>
+</section>
+
+<!-- ESTATÍSTICAS ANIMADAS -->
+<section class="stats-section" aria-label="Estatísticas">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card animate-on-scroll" data-target="{{ total }}" data-suffix="+">
+                <i class="fas fa-car stat-icon" aria-hidden="true"></i>
+                <span class="stat-number" aria-label="{{ total }} veículos em estoque">0</span>
+                <span class="stat-label">Veículos em Estoque</span>
+            </div>
+            <div class="stat-card animate-on-scroll" data-target="12" data-suffix="+">
+                <i class="fas fa-calendar-check stat-icon" aria-hidden="true"></i>
+                <span class="stat-number">0</span>
+                <span class="stat-label">Anos no Mercado</span>
+            </div>
+            <div class="stat-card animate-on-scroll" data-target="3500" data-suffix="+">
+                <i class="fas fa-users stat-icon" aria-hidden="true"></i>
+                <span class="stat-number">0</span>
+                <span class="stat-label">Clientes Satisfeitos</span>
+            </div>
+            <div class="stat-card animate-on-scroll" data-target="{{ marcas|length }}" data-suffix="">
+                <i class="fas fa-tags stat-icon" aria-hidden="true"></i>
+                <span class="stat-number">0</span>
+                <span class="stat-label">Marcas Disponíveis</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DESTAQUES DA SEMANA -->
+{% if destaques %}
+<section class="destaques-section" aria-label="Destaques da semana">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-tag"><i class="fas fa-star" aria-hidden="true"></i> Em Destaque</span>
+            <h2 class="section-title">Destaques da Semana</h2>
+            <p class="section-subtitle">Veículos selecionados com as melhores condições</p>
+        </div>
+
+        <div class="slider-wrapper">
+            <div class="slider" id="destaqueSlider" role="region" aria-label="Slider de veículos em destaque">
+                <div class="slider-track" id="sliderTrack">
+                    {% for v in destaques %}
+                    <article class="veiculo-card" role="article">
+                        {% set foto = v.get_foto_principal() %}
+                        <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}" class="card-img-link">
+                            <div class="card-img-wrapper">
+                                {% if foto %}
+                                <img src="{{ url_for('static', filename='uploads/veiculos/' + foto.caminho) }}"
+                                     alt="{{ v.titulo }}" class="card-img" loading="lazy">
+                                {% else %}
+                                <img src="{{ url_for('static', filename='images/placeholder_car.png') }}"
+                                     alt="Foto não disponível para {{ v.titulo }}" class="card-img card-img--placeholder" loading="lazy">
+                                {% endif %}
+                                <div class="card-badges">
+                                    <span class="badge badge--destaque">⭐ Destaque</span>
+                                    {% set promo = v.get_preco_promocional_ativo() %}
+                                    {% if promo %}
+                                    <span class="badge badge--promo">🔥 Promoção</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        <div class="card-body">
+                            <div class="card-marca">{{ v.marca }}</div>
+                            <h3 class="card-title">
+                                <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}">{{ v.modelo }} {{ v.versao }}</a>
+                            </h3>
+                            <div class="card-specs">
+                                <span><i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ v.ano_fabricacao }}/{{ v.ano_modelo }}</span>
+                                <span><i class="fas fa-tachometer-alt" aria-hidden="true"></i> {{ v.quilometragem|quilometragem }}</span>
+                                <span><i class="fas fa-gas-pump" aria-hidden="true"></i> {{ v.combustivel|capitalize }}</span>
+                            </div>
+                            <div class="card-price">
+                                {% if promo %}
+                                <span class="price-old">{{ v.preco|moeda }}</span>
+                                <span class="price-current">{{ promo|moeda }}</span>
+                                {% if v.desconto_validade %}
+                                <div style="font-size: 10px; color: var(--color-error); margin-top: 2px;">Válido até {{ v.desconto_validade.strftime('%d/%m/%Y') }}</div>
+                                {% endif %}
+                                {% else %}
+                                <span class="price-current">{{ v.preco|moeda }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="card-actions">
+                                <a href="{{ url_for('public.detalhes', id=v.id, slug=v.get_slug()) }}" class="btn btn--primary btn--sm">Ver Detalhes</a>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Controles slider -->
+            <button class="slider-btn slider-btn--prev" id="sliderPrev" aria-label="Veículo anterior">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button class="slider-btn slider-btn--next" id="sliderNext" aria-label="Próximo veículo">
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="slider-dots" id="sliderDots" role="tablist" aria-label="Navegação do slider">
+                {% for i in range([(destaques|length - 2), 1]|max) %}
+                <button class="slider-dot {% if loop.first %}active{% endif %}"
+                        role="tab" aria-label="Ir para slide {{ loop.index }}"
+                        aria-selected="{{ 'true' if loop.first else 'false' }}"
+                        data-index="{{ loop.index0 }}"></button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section-cta">
+            <a href="{{ url_for('public.estoque') }}" class="btn btn--outline btn--lg">
+                Ver todo o estoque <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- POR QUE NOS ESCOLHER -->
+<section class="porque-section bg-section" aria-label="Por que nos escolher">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-tag"><i class="fas fa-shield-alt" aria-hidden="true"></i> Nossos Diferenciais</span>
+            <h2 class="section-title">Por que escolher a {{ site_config.get('nome_empresa', 'AutoPrime') }}?</h2>
+        </div>
+        <div class="diferenciais-grid">
+            <div class="diferencial-card animate-on-scroll">
+                <div class="diferencial-icon">
+                    <i class="fas fa-certificate" aria-hidden="true"></i>
+                </div>
+                <h3>Procedência Garantida</h3>
+                <p>Todos os nossos veículos passam por rigorosa vistoria técnica e têm histórico verificado.</p>
+            </div>
+            <div class="diferencial-card animate-on-scroll">
+                <div class="diferencial-icon">
+                    <i class="fas fa-hand-holding-usd" aria-hidden="true"></i>
+                </div>
+                <h3>Financiamento Fácil</h3>
+                <p>Parcerias com os principais bancos do mercado para as melhores taxas e condições.</p>
+            </div>
+            <div class="diferencial-card animate-on-scroll">
+                <div class="diferencial-icon">
+                    <i class="fas fa-search-dollar" aria-hidden="true"></i>
+                </div>
+                <h3>Avaliação Sem Compromisso</h3>
+                <p>Avalie seu veículo gratuitamente e use como entrada no seu próximo seminovo.</p>
+            </div>
+            <div class="diferencial-card animate-on-scroll">
+                <div class="diferencial-icon">
+                    <i class="fas fa-headset" aria-hidden="true"></i>
+                </div>
+                <h3>Suporte Pós-Venda</h3>
+                <p>Nossa equipe está sempre disponível para auxiliar mesmo após a compra do veículo.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- BUSQUE PELO TIPO -->
+<section class="tipos-section" aria-label="Buscar por tipo de veículo">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-tag"><i class="fas fa-th-large" aria-hidden="true"></i> Categorias</span>
+            <h2 class="section-title">Busque pelo Tipo</h2>
+        </div>
+        <div class="tipos-grid">
+            <a href="{{ url_for('public.estoque', tipo='carro') }}" class="tipo-card animate-on-scroll" aria-label="Ver carros disponíveis">
+                <div class="tipo-icon">
+                    <i class="fas fa-car" aria-hidden="true"></i>
+                </div>
+                <span class="tipo-label">Carros</span>
+                <span class="tipo-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+            <a href="{{ url_for('public.estoque', tipo='moto') }}" class="tipo-card animate-on-scroll" aria-label="Ver motos disponíveis">
+                <div class="tipo-icon">
+                    <i class="fas fa-motorcycle" aria-hidden="true"></i>
+                </div>
+                <span class="tipo-label">Motos</span>
+                <span class="tipo-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+            <a href="{{ url_for('public.estoque', tipo='caminhao') }}" class="tipo-card animate-on-scroll" aria-label="Ver caminhões disponíveis">
+                <div class="tipo-icon">
+                    <i class="fas fa-truck" aria-hidden="true"></i>
+                </div>
+                <span class="tipo-label">Caminhões</span>
+                <span class="tipo-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+            <a href="{{ url_for('public.estoque', tipo='nautico') }}" class="tipo-card animate-on-scroll" aria-label="Ver embarcações náuticas disponíveis">
+                <div class="tipo-icon">
+                    <i class="fas fa-ship" aria-hidden="true"></i>
+                </div>
+                <span class="tipo-label">Náuticos</span>
+                <span class="tipo-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- MARCAS -->
+<section class="marcas-section bg-section" aria-label="Marcas disponíveis">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-tag"><i class="fas fa-award" aria-hidden="true"></i> Parceiros</span>
+            <h2 class="section-title">Marcas que Trabalhamos</h2>
+        </div>
+        <div class="marcas-grid" role="list">
+            {% set marcas_lista = ['FIAT', 'VOLKSWAGEN', 'CHEVROLET', 'HONDA', 'HYUNDAI', 'TOYOTA', 'JEEP', 'FORD', 'NISSAN', 'RENAULT'] %}
+            {% for marca in marcas_lista %}
+            <a href="{{ url_for('public.estoque', marca=marca) }}" class="marca-item animate-on-scroll" role="listitem" aria-label="Ver {{ marca }}">
+                <span class="marca-nome">{{ marca }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- NOSSO COMPROMISSO (Timeline) -->
+<section class="compromisso-section" aria-label="Nosso processo de compra">
+    <div class="container">
+        <div class="section-header animate-on-scroll">
+            <span class="section-tag"><i class="fas fa-route" aria-hidden="true"></i> Sua Jornada</span>
+            <h2 class="section-title">Nosso Compromisso com Você</h2>
+            <p class="section-subtitle">Um processo simples, transparente e sem burocracia</p>
+        </div>
+        <div class="timeline-horizontal" role="list">
+            <div class="timeline-step animate-on-scroll" role="listitem">
+                <div class="timeline-icon">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <span class="timeline-num">1</span>
+                </div>
+                <div class="timeline-line" aria-hidden="true"></div>
+                <h3>Escolha</h3>
+                <p>Navegue pelo nosso estoque e encontre o veículo ideal para você.</p>
+            </div>
+            <div class="timeline-step animate-on-scroll" role="listitem">
+                <div class="timeline-icon">
+                    <i class="fas fa-calculator" aria-hidden="true"></i>
+                    <span class="timeline-num">2</span>
+                </div>
+                <div class="timeline-line" aria-hidden="true"></div>
+                <h3>Financiamento</h3>
+                <p>Simule e aprove seu crédito com as melhores taxas do mercado.</p>
+            </div>
+            <div class="timeline-step animate-on-scroll" role="listitem">
+                <div class="timeline-icon">
+                    <i class="fas fa-file-alt" aria-hidden="true"></i>
+                    <span class="timeline-num">3</span>
+                </div>
+                <div class="timeline-line" aria-hidden="true"></div>
+                <h3>Documentação</h3>
+                <p>Cuidamos de toda a burocracia para você com segurança e agilidade.</p>
+            </div>
+            <div class="timeline-step animate-on-scroll" role="listitem">
+                <div class="timeline-icon">
+                    <i class="fas fa-key" aria-hidden="true"></i>
+                    <span class="timeline-num">4</span>
+                </div>
+                <h3>Entrega</h3>
+                <p>Receba seu veículo higienizado e com tanque cheio. Bom proveito!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MINI FORMULÁRIO DE CONTATO -->
+<section class="contato-rapido-section bg-section" aria-label="Formulário de contato rápido">
+    <div class="container">
+        <div class="contato-rapido-grid">
+            <div class="contato-rapido-info animate-on-scroll">
+                <span class="section-tag"><i class="fas fa-comments" aria-hidden="true"></i> Atendimento</span>
+                <h2 class="section-title">Fale Conosco</h2>
+                <p>Nossa equipe está pronta para tirar todas as suas dúvidas e ajudar você a encontrar o veículo ideal.</p>
+                <div class="contato-rapido-icons">
+                    <div class="contato-icon-item">
+                        <i class="fas fa-phone" aria-hidden="true"></i>
+                        <span>{{ site_config.get('telefone', '(11) 9999-9999') }}</span>
+                    </div>
+                    <div class="contato-icon-item">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <span>{{ site_config.get('whatsapp', '(11) 99999-9999') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <form class="contato-rapido-form animate-on-scroll" id="contatoRapidoForm" novalidate aria-label="Formulário de contato rápido">
+                <!-- Honeypot -->
+                <div style="display:none" aria-hidden="true">
+                    <label for="website-hr">Site</label>
+                    <input type="text" id="website-hr" name="website" tabindex="-1" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="contactNome" class="form-label">Seu nome <span aria-hidden="true">*</span></label>
+                    <input type="text" id="contactNome" name="nome" class="form-input" required
+                           placeholder="Digite seu nome completo" autocomplete="name" minlength="2">
+                    <span class="form-error" role="alert" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                    <label for="contactTelefone" class="form-label">Telefone <span aria-hidden="true">*</span></label>
+                    <input type="tel" id="contactTelefone" name="telefone" class="form-input" required
+                           placeholder="(00) 00000-0000" autocomplete="tel">
+                    <span class="form-error" role="alert" aria-live="polite"></span>
+                </div>
+                <div class="form-group">
+                    <label for="contactMensagem" class="form-label">Mensagem <span aria-hidden="true">*</span></label>
+                    <textarea id="contactMensagem" name="mensagem" class="form-input form-textarea" required
+                              placeholder="Como podemos ajudar?" rows="4"></textarea>
+                    <span class="form-error" role="alert" aria-live="polite"></span>
+                </div>
+                <input type="hidden" name="email" value="contato@site.com">
+                <button type="submit" class="btn btn--gold btn--lg btn--full" id="contatoRapidoBtn">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar Mensagem
+                </button>
+                <div class="form-feedback" id="contatoRapidoFeedback" role="alert" aria-live="polite"></div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{# main.js já é carregado globalmente pelo base.html #}

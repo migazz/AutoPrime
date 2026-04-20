@@ -1,0 +1,140 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Configurações Globais | Admin AutoPrime{% endblock %}
+{% block page_title %}Configurações do Site{% endblock %}
+
+{% block extra_css %}
+<style>
+.config-layout-grid {
+    display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;
+}
+.layout-option {
+    border: 2px solid #E5E7EB; border-radius: var(--border-radius); padding: 1rem; cursor: pointer; transition: all 0.2s; background: var(--color-white); flex: 1; min-width: 120px; text-align: center;
+}
+.layout-option:hover { border-color: var(--color-accent-gold-light); }
+.layout-option input { display: none; }
+.layout-option input:checked + .layout-visual { border-color: var(--color-primary); }
+.layout-option input:checked ~ span { color: var(--color-primary); font-weight: 700; }
+.layout-visual {
+    display: flex; gap: 4px; height: 60px; padding: 6px; border: 2px solid transparent; border-radius: var(--border-radius-sm); margin-bottom: 0.5rem;
+}
+.rect { background: #D1D5DB; border-radius: 2px; flex: 1; transition: background 0.2s; }
+.layout-option input:checked + .layout-visual .rect { background: var(--color-primary); }
+
+/* Presets de Cores */
+.color-presets { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.preset-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s;
+}
+.preset-btn:hover { transform: scale(1.15); }
+.preset-btn.active { border-color: var(--color-primary); transform: scale(1.1); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('admin.configuracoes') }}" class="config-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-sections">
+        <!-- IDENTIDADE VISUAL -->
+        <div class="form-section section-card">
+            <h2 class="form-section-title"><i class="fas fa-paint-brush" aria-hidden="true"></i> Identidade Visual do Site</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Paletas Recomendadas (Clique para escolher)</label>
+                <div class="color-presets">
+                    <button type="button" class="preset-btn" style="background: #1A1F2E;" onclick="setTheme('#1A1F2E')" title="Modern Navy"></button>
+                    <button type="button" class="preset-btn" style="background: #000000;" onclick="setTheme('#000000')" title="Stealth Black"></button>
+                    <button type="button" class="preset-btn" style="background: #DC2626;" onclick="setTheme('#DC2626')" title="Sporty Red"></button>
+                    <button type="button" class="preset-btn" style="background: #059669;" onclick="setTheme('#059669')" title="Eco Green"></button>
+                    <button type="button" class="preset-btn" style="background: #8B5CF6;" onclick="setTheme('#8B5CF6')" title="Royal Purple"></button>
+                    <button type="button" class="preset-btn" style="background: #D97706;" onclick="setTheme('#D97706')" title="Luxury Amber"></button>
+                </div>
+                
+                <label for="fCor" class="form-label">Ou escolha uma cor personalizada</label>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <input type="color" id="fCor" name="cor_principal" class="form-input" style="height: 50px; width: 120px; padding: 0.2rem; cursor: pointer;" value="{{ configs.get('cor_principal', '#1A1F2E') }}">
+                    <span class="text-muted" id="colorCode">{{ configs.get('cor_principal', '#1A1F2E') }}</span>
+                </div>
+                <span class="form-hint">O site inteiro (menus, botões e ícones) assumirá esta cor.</span>
+            </div>
+            
+            <hr style="margin: 2rem 0; border: 0; border-top: 1px solid #eee;">
+            
+            <h3 class="form-label">Formato de Exibição do Catálogo</h3>
+            <span class="form-hint" style="margin-bottom: 1rem; display: block;">Escolha como os carros aparecem para o cliente no computador.</span>
+            <div class="config-layout-grid">
+                <label class="layout-option">
+                    <input type="radio" name="layout_grade" value="1" {% if configs.get('layout_grade') == '1' %}checked{% endif %}>
+                    <div class="layout-visual"><div class="rect"></div></div>
+                    <span>1 (Banners)</span>
+                </label>
+                <label class="layout-option">
+                    <input type="radio" name="layout_grade" value="2" {% if configs.get('layout_grade') == '2' %}checked{% endif %}>
+                    <div class="layout-visual"><div class="rect"></div><div class="rect"></div></div>
+                    <span>2 colunas</span>
+                </label>
+                <label class="layout-option">
+                    <input type="radio" name="layout_grade" value="3" {% if configs.get('layout_grade', '3') == '3' %}checked{% endif %}>
+                    <div class="layout-visual"><div class="rect"></div><div class="rect"></div><div class="rect"></div></div>
+                    <span>3 colunas</span>
+                </label>
+                <label class="layout-option">
+                    <input type="radio" name="layout_grade" value="4" {% if configs.get('layout_grade') == '4' %}checked{% endif %}>
+                    <div class="layout-visual"><div class="rect"></div><div class="rect"></div><div class="rect"></div><div class="rect"></div></div>
+                    <span>4 colunas</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- COMUNICAÇÕES -->
+        <div class="form-section section-card">
+            <h2 class="form-section-title"><i class="fab fa-whatsapp" aria-hidden="true"></i> Atendimento</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fWhats" class="form-label">WhatsApp Oficial (DDD + Número)</label>
+                    <input type="text" id="fWhats" name="whatsapp" class="form-input mask-phone" value="{{ configs.get('whatsapp', '') }}" placeholder="(11) 98834-2109">
+                    <span class="form-hint">Muda todos os botões "Chamar no WhatsApp" da loja instantaneamente.</span>
+                </div>
+            </div>
+            <div class="form-row" style="margin-top: 1rem;">
+                <label class="toggle-switch">
+                    <input type="checkbox" name="whatsapp_flut" id="fWhatsFlut" {% if configs.get('whatsapp_flut', '1') == '1' %}checked{% endif %}>
+                    <span class="toggle-slider"></span>
+                    <span style="margin-left: 0.75rem; font-weight: 500; font-size: 0.9rem;">Exibir botão flutuante no canto da tela para o cliente</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- SEGURANÇA EXPRESS -->
+        <div class="form-section section-card">
+            <h2 class="form-section-title"><i class="fas fa-shield-halved" aria-hidden="true"></i> Segurança e Recuperação Express</h2>
+            <p class="form-hint" style="margin-bottom: 1.5rem;">Configure uma forma rápida de recuperar seu acesso sem depender de e-mails.</p>
+            
+            <div class="form-row">
+                <div class="form-group" style="flex: 1;">
+                    <label for="fMasterKey" class="form-label">Palavra-Passe Mestra (Chave de Recuperação)</label>
+                    <input type="password" id="fMasterKey" name="master_key" class="form-input" 
+                           value="{{ configs.get('master_key', '') }}" placeholder="Defina uma palavra secreta">
+                    <span class="form-hint">Caso esqueça sua senha, você poderá usar esta palavra na tela de login para resetar sua conta. **Guarde com segurança.**</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-actions" style="margin-top: 2rem;">
+        <button type="submit" class="btn btn--primary btn--lg"><i class="fas fa-check-circle" aria-hidden="true"></i> Aplicar Alterações</button>
+    </div>
+</form>
+
+<script>
+function setTheme(color) {
+    document.getElementById('fCor').value = color;
+    document.getElementById('colorCode').innerText = color.toUpperCase();
+}
+
+document.getElementById('fCor').addEventListener('input', (e) => {
+    document.getElementById('colorCode').innerText = e.target.value.toUpperCase();
+});
+</script>
+{% endblock %}
